@@ -20,6 +20,6 @@ I'm a software engineering student interested in building modern web experiences
 
 ## Links
 
-**Portfolio:** https://portfolium-metanoid.onrender.com
+**Portfolio:** https://metanoid.com.ng
 
 **GitHub:** https://github.com/Metanoid18
