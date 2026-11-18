@@ -16,7 +16,6 @@ I'm a software engineering student interested in building modern web experiences
 
 - **Windhawk Mods:** Custom Windows modifications.
 - **Blender Add-ons:** Tools and workflow enhancements.
-- **Toxilla Foundation:** An ongoing project.
 
 ## Links
 
