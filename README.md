@@ -9,20 +9,20 @@
 <p align="center">
   <strong>Software Engineering Student · Frontend Developer · UI Designer</strong>
   <br>
-  I build web experiences and practical software tools, spanning frontend engineering, Windows customization, and Blender.
+  Building web experiences and practical software tools.
   <br>
   <a href="https://metanoid.com.ng">Portfolio ↗</a>
 </p>
 
 ---
 
-### TOOLKIT
+### TECHNOLOGIES
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://skillicons.dev/icons?i=html,css,js,ts,react,nextjs,tailwind,python,cpp,figma,blender&amp;perline=11&amp;theme=dark">
-    <source media="(prefers-color-scheme: light)" srcset="https://skillicons.dev/icons?i=html,css,js,ts,react,nextjs,tailwind,python,cpp,figma,blender&amp;perline=11&amp;theme=light">
-    <img src="https://skillicons.dev/icons?i=html,css,js,ts,react,nextjs,tailwind,python,cpp,figma,blender&amp;perline=11&amp;theme=light" alt="HTML, CSS, JavaScript, TypeScript, React, Next.js, Tailwind CSS, Python, C++, Figma, and Blender">
+    <source media="(prefers-color-scheme: dark)" srcset="https://skillicons.dev/icons?i=html,css,js,ts,py,cpp,react,nextjs,tailwind,figma,blender&amp;perline=11&amp;theme=dark">
+    <source media="(prefers-color-scheme: light)" srcset="https://skillicons.dev/icons?i=html,css,js,ts,py,cpp,react,nextjs,tailwind,figma,blender&amp;perline=11&amp;theme=light">
+    <img src="https://skillicons.dev/icons?i=html,css,js,ts,py,cpp,react,nextjs,tailwind,figma,blender&amp;perline=11&amp;theme=dark" alt="HTML, CSS, JavaScript, TypeScript, Python, C++, React, Next.js, Tailwind CSS, Figma, and Blender">
   </picture>
 </p>
 
@@ -30,15 +30,21 @@
 
 ### GITHUB ACTIVITY
 
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://github-stats-extended.vercel.app/api?username=Metanoid18&amp;show_icons=true&amp;include_all_commits=true&amp;disable_animations=true&amp;rank_icon=github&amp;hide_border=true&amp;card_width=500&amp;bg_color=0D0D0E&amp;title_color=C96B54&amp;text_color=E1DED9&amp;icon_color=B9914F">
-    <source media="(prefers-color-scheme: light)" srcset="https://github-stats-extended.vercel.app/api?username=Metanoid18&amp;show_icons=true&amp;include_all_commits=true&amp;disable_animations=true&amp;rank_icon=github&amp;hide_border=true&amp;card_width=500&amp;bg_color=F5F2EC&amp;title_color=A94F3E&amp;text_color=514D47&amp;icon_color=B58A45">
-    <img src="https://github-stats-extended.vercel.app/api?username=Metanoid18&amp;show_icons=true&amp;include_all_commits=true&amp;disable_animations=true&amp;rank_icon=github&amp;hide_border=true&amp;card_width=500&amp;bg_color=F5F2EC&amp;title_color=A94F3E&amp;text_color=514D47&amp;icon_color=B58A45" width="54%" alt="GitHub contribution and repository statistics">
-  </picture>
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://github-stats-extended.vercel.app/api/top-langs/?username=Metanoid18&amp;layout=compact&amp;langs_count=6&amp;hide_border=true&amp;card_width=390&amp;bg_color=0D0D0E&amp;title_color=C96B54&amp;text_color=E1DED9">
-    <source media="(prefers-color-scheme: light)" srcset="https://github-stats-extended.vercel.app/api/top-langs/?username=Metanoid18&amp;layout=compact&amp;langs_count=6&amp;hide_border=true&amp;card_width=390&amp;bg_color=F5F2EC&amp;title_color=A94F3E&amp;text_color=514D47">
-    <img src="https://github-stats-extended.vercel.app/api/top-langs/?username=Metanoid18&amp;layout=compact&amp;langs_count=6&amp;hide_border=true&amp;card_width=390&amp;bg_color=F5F2EC&amp;title_color=A94F3E&amp;text_color=514D47" width="42%" alt="Most used programming languages">
-  </picture>
-</p>
+<table align="center">
+  <tr>
+    <td width="56%" align="center">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="https://github-stats-extended.vercel.app/api?username=Metanoid18&amp;show_icons=true&amp;include_all_commits=true&amp;disable_animations=true&amp;hide_border=true&amp;card_width=450&amp;bg_color=0D0D0E&amp;title_color=BF5147&amp;text_color=E1DED9&amp;icon_color=B9914F">
+        <source media="(prefers-color-scheme: light)" srcset="https://github-stats-extended.vercel.app/api?username=Metanoid18&amp;show_icons=true&amp;include_all_commits=true&amp;disable_animations=true&amp;hide_border=true&amp;card_width=450&amp;bg_color=F5F2EC&amp;title_color=A94139&amp;text_color=514D47&amp;icon_color=AD8648">
+        <img src="https://github-stats-extended.vercel.app/api?username=Metanoid18&amp;show_icons=true&amp;include_all_commits=true&amp;disable_animations=true&amp;hide_border=true&amp;card_width=450&amp;bg_color=0D0D0E&amp;title_color=BF5147&amp;text_color=E1DED9&amp;icon_color=B9914F" width="100%" alt="GitHub statistics">
+      </picture>
+    </td>
+    <td width="44%" align="center">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="https://github-stats-extended.vercel.app/api/top-langs/?username=Metanoid18&amp;layout=compact&amp;langs_count=5&amp;hide_border=true&amp;card_width=350&amp;bg_color=0D0D0E&amp;title_color=BF5147&amp;text_color=E1DED9">
+        <source media="(prefers-color-scheme: light)" srcset="https://github-stats-extended.vercel.app/api/top-langs/?username=Metanoid18&amp;layout=compact&amp;langs_count=5&amp;hide_border=true&amp;card_width=350&amp;bg_color=F5F2EC&amp;title_color=A94139&amp;text_color=514D47">
+        <img src="https://github-stats-extended.vercel.app/api/top-langs/?username=Metanoid18&amp;layout=compact&amp;langs_count=5&amp;hide_border=true&amp;card_width=350&amp;bg_color=0D0D0E&amp;title_color=BF5147&amp;text_color=E1DED9" width="100%" alt="Top programming languages">
+      </picture>
+    </td>
+  </tr>
+</table>
