@@ -20,9 +20,9 @@
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://skillicons.dev/icons?i=html,css,js,ts,react,nextjs,tailwind,python,cpp,figma,blender&perline=11&theme=dark">
-    <source media="(prefers-color-scheme: light)" srcset="https://skillicons.dev/icons?i=html,css,js,ts,react,nextjs,tailwind,python,cpp,figma,blender&perline=11&theme=light">
-    <img src="https://skillicons.dev/icons?i=html,css,js,ts,react,nextjs,tailwind,python,cpp,figma,blender&perline=11&theme=light" alt="HTML, CSS, JavaScript, TypeScript, React, Next.js, Tailwind CSS, Python, C++, Figma, and Blender">
+    <source media="(prefers-color-scheme: dark)" srcset="https://skillicons.dev/icons?i=html,css,js,ts,react,nextjs,tailwind,python,cpp,figma,blender&amp;perline=11&amp;theme=dark">
+    <source media="(prefers-color-scheme: light)" srcset="https://skillicons.dev/icons?i=html,css,js,ts,react,nextjs,tailwind,python,cpp,figma,blender&amp;perline=11&amp;theme=light">
+    <img src="https://skillicons.dev/icons?i=html,css,js,ts,react,nextjs,tailwind,python,cpp,figma,blender&amp;perline=11&amp;theme=light" alt="HTML, CSS, JavaScript, TypeScript, React, Next.js, Tailwind CSS, Python, C++, Figma, and Blender">
   </picture>
 </p>
 
@@ -32,13 +32,13 @@
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://github-stats-extended.vercel.app/api?username=Metanoid18&show_icons=true&hide_border=true&card_width=500&bg_color=0D0D0E&title_color=C96B54&text_color=E1DED9&icon_color=B9914F">
-    <source media="(prefers-color-scheme: light)" srcset="https://github-stats-extended.vercel.app/api?username=Metanoid18&show_icons=true&hide_border=true&card_width=500&bg_color=F5F2EC&title_color=A94F3E&text_color=514D47&icon_color=B58A45">
-    <img src="https://github-stats-extended.vercel.app/api?username=Metanoid18&show_icons=true&hide_border=true&card_width=500&bg_color=F5F2EC&title_color=A94F3E&text_color=514D47&icon_color=B58A45" width="49%" alt="GitHub contribution and repository statistics">
+    <source media="(prefers-color-scheme: dark)" srcset="https://github-stats-extended.vercel.app/api?username=Metanoid18&amp;show_icons=true&amp;include_all_commits=true&amp;disable_animations=true&amp;rank_icon=github&amp;hide_border=true&amp;card_width=500&amp;bg_color=0D0D0E&amp;title_color=C96B54&amp;text_color=E1DED9&amp;icon_color=B9914F">
+    <source media="(prefers-color-scheme: light)" srcset="https://github-stats-extended.vercel.app/api?username=Metanoid18&amp;show_icons=true&amp;include_all_commits=true&amp;disable_animations=true&amp;rank_icon=github&amp;hide_border=true&amp;card_width=500&amp;bg_color=F5F2EC&amp;title_color=A94F3E&amp;text_color=514D47&amp;icon_color=B58A45">
+    <img src="https://github-stats-extended.vercel.app/api?username=Metanoid18&amp;show_icons=true&amp;include_all_commits=true&amp;disable_animations=true&amp;rank_icon=github&amp;hide_border=true&amp;card_width=500&amp;bg_color=F5F2EC&amp;title_color=A94F3E&amp;text_color=514D47&amp;icon_color=B58A45" width="54%" alt="GitHub contribution and repository statistics">
   </picture>
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://github-stats-extended.vercel.app/api/top-langs/?username=Metanoid18&layout=compact&langs_count=6&hide_border=true&card_width=390&bg_color=0D0D0E&title_color=C96B54&text_color=E1DED9">
-    <source media="(prefers-color-scheme: light)" srcset="https://github-stats-extended.vercel.app/api/top-langs/?username=Metanoid18&layout=compact&langs_count=6&hide_border=true&card_width=390&bg_color=F5F2EC&title_color=A94F3E&text_color=514D47">
-    <img src="https://github-stats-extended.vercel.app/api/top-langs/?username=Metanoid18&layout=compact&langs_count=6&hide_border=true&card_width=390&bg_color=F5F2EC&title_color=A94F3E&text_color=514D47" width="43%" alt="Most used programming languages">
+    <source media="(prefers-color-scheme: dark)" srcset="https://github-stats-extended.vercel.app/api/top-langs/?username=Metanoid18&amp;layout=compact&amp;langs_count=6&amp;hide_border=true&amp;card_width=390&amp;bg_color=0D0D0E&amp;title_color=C96B54&amp;text_color=E1DED9">
+    <source media="(prefers-color-scheme: light)" srcset="https://github-stats-extended.vercel.app/api/top-langs/?username=Metanoid18&amp;layout=compact&amp;langs_count=6&amp;hide_border=true&amp;card_width=390&amp;bg_color=F5F2EC&amp;title_color=A94F3E&amp;text_color=514D47">
+    <img src="https://github-stats-extended.vercel.app/api/top-langs/?username=Metanoid18&amp;layout=compact&amp;langs_count=6&amp;hide_border=true&amp;card_width=390&amp;bg_color=F5F2EC&amp;title_color=A94F3E&amp;text_color=514D47" width="42%" alt="Most used programming languages">
   </picture>
 </p>
