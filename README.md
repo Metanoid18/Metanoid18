@@ -1,24 +1,16 @@
 # Tobiloba Odede
 
-**Software Engineering Student | Frontend Developer & UI Designer**
+Software engineering student, frontend developer, and UI designer.
 
-I'm a software engineering student interested in building modern web experiences, useful software tools, and creative digital projects. I work with frontend technologies, Python scripting, Windows customization, and Blender.
+I build web experiences and practical software tools, with interests spanning frontend engineering, Windows customization, and Blender.
 
-## Tech Stack & Tools
+**Stack:** HTML · CSS · JavaScript · TypeScript · React · Next.js · Tailwind CSS · Python · Figma
 
-- HTML, CSS, JavaScript
-- React, Next.js, Tailwind CSS
-- Figma
-- Python
-- Blender
+## Selected work
 
-## Projects & Experiments
+- [Provenance](https://github.com/Metanoid18/provenance) — Versioned asset library for Blender.
+- [FIELD](https://github.com/Metanoid18/Field) — Interactive particle instrument.
+- [Swatch Proof](https://github.com/Metanoid18/swatch-proof) — Extract color palettes from images.
+- [Windhawk Mods](https://github.com/Metanoid18/windhawk-mods) — Windows customization projects.
 
-- **Windhawk Mods:** Custom Windows modifications.
-- **Blender Add-ons:** Tools and workflow enhancements.
-
-## Links
-
-**Portfolio:** https://metanoid.com.ng
-
-**GitHub:** https://github.com/Metanoid18
+[Portfolio](https://metanoid.com.ng) · [GitHub](https://github.com/Metanoid18)
