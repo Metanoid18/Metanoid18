@@ -32,7 +32,7 @@ scale. Nothing is loaded from a third-party card service.
 | `dim` | `#98A1B0` | `#525B68` | body text, icons |
 | `faint` | `#5B6472` | `#7E8795` | eyebrow labels |
 | `ghost` | `#39414E` | `#B7BEC9` | axis labels, legend |
-| `heat[0–4]` | `#0F131A → #D5DAE3` | `#EFF1F5 → #232A35` | heatmap levels |
+| `heat[0–4]` | `#0E1219 → #D5DAE3` | `#EFF1F5 → #232A35` | heatmap levels |
 
 The banner uses its own photographic ramp (`#030407` … `#F2F4F7`) and its
 light counterpart (`#FBFCFD` … `#0A0D12`); both are documented in
