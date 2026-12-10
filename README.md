@@ -21,17 +21,9 @@
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="./assets/stats/activity-dark.svg">
-    <source media="(prefers-color-scheme: light)" srcset="./assets/stats/activity-light.svg">
-    <img src="./assets/stats/activity-dark.svg" width="100%" alt="Contribution activity over the past twelve months: 237 contributions across 55 active days, longest streak 8 days">
-  </picture>
-</p>
-
-<p align="center">
-  <picture>
     <source media="(prefers-color-scheme: dark)" srcset="./assets/stats/panels-dark.svg">
     <source media="(prefers-color-scheme: light)" srcset="./assets/stats/panels-light.svg">
-    <img src="./assets/stats/panels-dark.svg" width="100%" alt="Profile numbers and language share: 237 contributions, 14 public repositories, 55 active days, 8 day longest streak; TypeScript 46.3 percent, CSS 19.9, JavaScript 17.3, HTML 13.5, Python 3.1">
+    <img src="./assets/stats/panels-dark.svg" width="100%" alt="Profile numbers: contributions, public repositories, active days and longest streak; language share by volume, TypeScript largest, then CSS, JavaScript, HTML and Python">
   </picture>
 </p>
 

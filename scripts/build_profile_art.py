@@ -5,9 +5,7 @@
 
 Outputs, for both colour schemes:
 
-    assets/stats/activity-{dark,light}.svg    53-week contribution heatmap
-    assets/stats/metrics-{dark,light}.svg     four headline numbers
-    assets/stats/languages-{dark,light}.svg   language share bar + legend
+    assets/stats/panels-{dark,light}.svg      numbers + language share band
     assets/stats/toolkit-{dark,light}.svg     the stack, as one spec sheet
     assets/ornament/divider-{dark,light}.svg  hairline + star rule
     assets/ornament/signature-{dark,light}.svg closing mark
@@ -63,58 +61,6 @@ def badge(c: Canvas, t: dict, icon: str | None, label: str, x: float, y: float,
     c.text(label, x + 11 + icon_w + gap, y + h / 2 + 3.4, size, 600, track,
            t["ink"])
     return w
-
-
-# -------------------------------------------------------------- activity ----
-def activity(t: dict, d: dict) -> Canvas:
-    c = Canvas(W, PANEL_H, "Metanoid — contribution activity, past twelve months")
-    c.panel(0, 0, W, PANEL_H, t["panel"], t["line"], r=18)
-    eyebrow(c, t, "CONTRIBUTION ACTIVITY")
-
-    total = d["totals"]["contributions"]
-    right_txt = "IN THE LAST YEAR"
-    rw = text_width(right_txt, TYPE["eyebrow"], 600, 2.6)
-    c.text(right_txt, RIGHT, 32, TYPE["eyebrow"], 600, 2.6, t["faint"], anchor="end")
-    c.text(str(total), RIGHT - rw - 9, 33, 12.5, 600, 0.6, t["ink"], anchor="end")
-
-    cal = d["calendar"]
-    weeks = cal["levels"]
-    cols = len(weeks)
-    grid_x = PAD
-    grid_y = 70
-    pitch = (RIGHT - PAD) / cols
-    gap = 3.4
-    cell = pitch - gap
-
-    for wi, label in cal["months"]:
-        c.text(label, grid_x + wi * pitch + 1, 58, 7.2, 500, 1.1, t["ghost"])
-
-    for wi, week in enumerate(weeks):
-        for di, level in enumerate(week):
-            c.rect(grid_x + wi * pitch, grid_y + di * pitch, cell, cell,
-                   t["heat"][level], r=2.4)
-
-    leg_y = 190
-    c.text(f"{d['totals']['active_days']} ACTIVE DAYS", PAD, leg_y, 7.6, 600, 1.8,
-           t["ghost"])
-    sep_w = text_width(f"{d['totals']['active_days']} ACTIVE DAYS", 7.6, 600, 1.8)
-    c.star(PAD + sep_w + 12, leg_y - 2.6, 3.0, t["ghost"])
-    c.text(f"{d['totals']['longest_streak']} DAY LONGEST STREAK",
-           PAD + sep_w + 24, leg_y, 7.6, 600, 1.8, t["ghost"])
-
-    sw = 11
-    lg_gap = 4
-    more_w = text_width("MORE", 7.0, 600, 1.6)
-    less_w = text_width("LESS", 7.0, 600, 1.6)
-    block = less_w + 10 + 5 * sw + 4 * lg_gap + 10 + more_w
-    x = RIGHT - block
-    c.text("LESS", x, leg_y, 7.0, 600, 1.6, t["ghost"])
-    x += less_w + 10
-    for i in range(5):
-        c.rect(x, leg_y - 8, sw, sw, t["heat"][i], r=2.2)
-        x += sw + lg_gap
-    c.text("MORE", x + 6, leg_y, 7.0, 600, 1.6, t["ghost"])
-    return c
 
 
 # --------------------------------------------------------------- metrics ----
@@ -236,7 +182,6 @@ def main() -> None:
 
     d = github_data()
     jobs = {
-        "activity": lambda t: activity(t, d),
         "panels": lambda t: panels(t, d),
         "toolkit": lambda t: toolkit(t),
     }
