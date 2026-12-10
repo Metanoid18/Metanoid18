@@ -1,9 +1,5 @@
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="./assets/metanoid-header-dark.svg">
-    <source media="(prefers-color-scheme: light)" srcset="./assets/metanoid-header-light.svg">
-    <img src="./assets/metanoid-header-light.svg" alt="Metanoid — Tobiloba Odede" width="100%">
-  </picture>
+  <img src="./assets/banner/metanoid-space-banner.gif" alt="Metanoid — animated monochrome starfield banner" width="100%">
 </p>
 
 <p align="center">
