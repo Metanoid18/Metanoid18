@@ -6,7 +6,13 @@ no stock footage and no external render service.
 
 This revision makes the starfield more photographic and raises the typography
 to the scale of the previous static header (the wordmark is now 96 px, up from
-56 px). It is now the header at the top of `README.md`.
+56 px). It is the header at the top of `README.md`, and it now ships with a
+light-mode counterpart so the page is complete in both colour schemes.
+
+The dark banner is unchanged: all 300 decoded frames are pixel-identical to the
+approved release (max per-pixel difference **0**), and it is still 5,884,212 B.
+Only the GIF container bytes differ, because this rebuild used a newer Pillow
+encoder. The light pair is purely additive.
 
 ## Deliverables
 
@@ -16,6 +22,7 @@ to the scale of the previous static header (the wordmark is now 96 px, up from
 | `metanoid-space-banner-preview.png` | Static preview, frame 058 (2.32 s, meteor in flight) | 279 KB |
 | `metanoid-space-banner-frames.png` | Contact sheet, 12 representative frames | 430 KB |
 | `loop-boundary-check.png` | QA extra: frames 296–299 → 000–003 across the seam | 79 KB |
+| `metanoid-space-banner-light.png` | Light-mode pair: the same sky printed on paper, frame 110 (4.40 s) | 312 KB |
 
 Source: `scripts/render_banner.py` (scene + animation) and
 `scripts/build_assets.py` (encode + verification). Reproduce with:
@@ -25,6 +32,34 @@ python -m venv .venv
 .venv/bin/pip install numpy pillow
 .venv/bin/python scripts/build_assets.py
 ```
+
+## Light-mode pair
+
+`README.md` swaps between the animated dark banner and a static light one with
+`<picture><source media="(prefers-color-scheme: …)">`. The light variant is the
+*same* scene — identical stars, identical dust, identical type — re-mapped
+through a second, inverted ramp:
+
+| Level | Dark ramp | Light ramp |
+|---|---|---|
+| 0.00 | `#030407` | `#FBFCFD` (paper) |
+| 0.15 | `#0D1016` | `#E6E9EF` |
+| 0.30 | `#1E2129` | `#D5DAE2` |
+| 0.50 | `#3E434C` | `#A7AFBB` |
+| 0.70 | `#6D737E` | `#6D7786` |
+| 0.85 | `#AAB1BA` | `#38414E` |
+| 1.00 | `#F2F4F7` | `#0A0D12` (ink) |
+
+Raising the level now *darkens* the pixel, so stars become graphite specks on
+paper, the Milky Way becomes a soft pencil wash, and the wordmark becomes near
+black. It reads as a printed star chart rather than a night sky, which is what
+makes the pairing feel designed instead of merely inverted.
+
+Frame 110 (4.40 s) was chosen deliberately: it sits between meteor 1 (ends
+2.90 s) and meteor 2 (starts 5.60 s), so the light banner carries no motion
+artefact and stays legible as a still. It is a PNG, not a GIF: a printed chart
+does not need to move, and it keeps the light page weight at 312 KB instead of
+another 5.9 MB.
 
 ## Specification
 

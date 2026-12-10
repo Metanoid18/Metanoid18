@@ -53,11 +53,28 @@ PALETTE_STOPS = [
 N_LEVELS = 256
 
 
-def colour_lut() -> np.ndarray:
-    ts = np.array([s[0] for s in PALETTE_STOPS])
+# Light-mode counterpart: the same scene printed on paper. Ink darkens as the
+# level rises, so stars read as graphite specks and the dust band reads as a
+# soft pencil wash -- a star chart rather than a night sky.
+PALETTE_STOPS_LIGHT = [
+    (0.00, (251, 252, 253)),  # #FBFCFD paper
+    (0.03, (245, 246, 249)),
+    (0.08, (234, 236, 241)),
+    (0.15, (230, 233, 239)),
+    (0.30, (213, 218, 226)),
+    (0.50, (168, 176, 188)),
+    (0.70, (108, 118, 133)),
+    (0.85, (56, 65, 78)),
+    (1.00, (10, 13, 18)),     # #0A0D12 ink
+]
+
+
+def colour_lut(stops=None) -> np.ndarray:
+    stops = stops or PALETTE_STOPS
+    ts = np.array([s[0] for s in stops])
     lut = np.zeros((N_LEVELS, 3), float)
     for c in range(3):
-        vs = np.array([s[1][c] for s in PALETTE_STOPS], float)
+        vs = np.array([s[1][c] for s in stops], float)
         lut[:, c] = np.interp(np.linspace(0.0, 1.0, N_LEVELS), ts, vs)
     return np.clip(np.round(lut), 0, 255).astype(np.uint8)
 
