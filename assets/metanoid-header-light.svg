@@ -1,12 +1,17 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="280" viewBox="0 0 1200 280" role="img" aria-labelledby="title">
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="220" viewBox="0 0 1200 220" role="img" aria-labelledby="title">
   <title id="title">Metanoid — Tobiloba Odede</title>
-  <rect width="1200" height="280" rx="18" fill="#f5f2ec"/>
-  <rect x="1" y="1" width="1198" height="278" rx="17" fill="none" stroke="#d9d2c7"/>
-  <path d="M72 94H1128" stroke="#e2ddd5" stroke-width="1"/>
-  <text x="78" y="70" fill="#706a62" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="600" letter-spacing="3">TOBILOBA ODEDE  /  SOFTWARE ENGINEERING</text>
-  <text x="72" y="174" fill="#1d1c1a" font-family="Arial, Helvetica, sans-serif" font-size="78" font-weight="700" letter-spacing="5">METANOID</text>
-  <path d="M78 207H145" stroke="#a94f3e" stroke-width="4" stroke-linecap="round"/>
-  <text x="164" y="214" fill="#625d56" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="500" letter-spacing="2">WEB  ·  SYSTEMS  ·  CREATIVE TOOLS</text>
-  <path d="M890 218V105L1000 193L1110 105V218" fill="none" stroke="#a94f3e" stroke-width="7" stroke-linecap="square" stroke-linejoin="miter"/>
-  <path d="M890 233H1110" stroke="#b58a45" stroke-width="2" opacity=".9"/>
+  <rect width="1200" height="220" rx="14" fill="#f5f2ec"/>
+  <rect x="1" y="1" width="1198" height="218" rx="13" fill="none" stroke="#d9d2c7"/>
+  <text x="76" y="51" fill="#706a62" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="600" letter-spacing="3">TOBILOBA ODEDE  /  METANOID</text>
+  <path d="M76 70H1124" stroke="#e2ddd5" stroke-width="1"/>
+  <text x="72" y="145" fill="#1d1c1a" font-family="Arial, Helvetica, sans-serif" font-size="72" font-weight="700" letter-spacing="4">METANOID</text>
+  <path d="M78 177H132" stroke="#a94139" stroke-width="4" stroke-linecap="round"/>
+  <text x="148" y="183" fill="#625d56" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="500" letter-spacing="2">WEB  ·  SOFTWARE  ·  CREATIVE TOOLS</text>
+  <path d="M820 91V184" stroke="#d6cfc3" stroke-width="1"/>
+  <path d="M860 101H884" stroke="#a94139" stroke-width="3"/>
+  <text x="900" y="106" fill="#34302b" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="600" letter-spacing="2">01  WEB</text>
+  <path d="M860 135H884" stroke="#ad8648" stroke-width="3"/>
+  <text x="900" y="140" fill="#34302b" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="600" letter-spacing="2">02  SYSTEMS</text>
+  <path d="M860 169H884" stroke="#8c857b" stroke-width="3"/>
+  <text x="900" y="174" fill="#34302b" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="600" letter-spacing="2">03  DESIGN</text>
 </svg>
