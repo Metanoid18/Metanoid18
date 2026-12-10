@@ -7,8 +7,6 @@
 </p>
 
 <p align="center">
-  <strong>Software Engineering Student · Frontend Developer · UI Designer</strong>
-  <br>
   Building web experiences and practical software tools.
   <br>
   <a href="https://metanoid.com.ng">Portfolio ↗</a>
