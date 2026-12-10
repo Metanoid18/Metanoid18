@@ -60,6 +60,11 @@ light counterpart (`#FBFCFD` … `#0A0D12`); both are documented in
 | `assets/ornament/divider-*.svg` | 0.5 KB | hairline rule with a four-point star |
 | `assets/ornament/signature-*.svg` | 3 KB | closing mark |
 | `assets/icons/stack.json` | 16 KB | vendored Simple Icons paths (CC0) + 3 hand-drawn marks |
+| `assets/brand/avatar.png` | 212 KB | profile picture, 1024 px, palette-locked |
+| `assets/brand/avatar-circle.png` | 196 KB | circular-crop proof of the avatar |
+| `assets/brand/avatar-64.png` | 3 KB | 64 px proof of the avatar |
+| `assets/brand/mark.png` | 1.3 MB | the supplied logo, kept as the avatar's source |
+| `assets/brand/avatar-gen.png` | 740 KB | avatar art before the palette lock |
 
 ## Rebuild
 
@@ -81,6 +86,24 @@ rebuild the artwork:
 
 `fetch_stats.py` stores only public data: profile counts, public repositories,
 the public contribution calendar and per-repository language bytes.
+
+## Profile picture
+
+The avatar is the supplied logo — the diamond with its opening, the tapering
+point and the chevron — on the same near-black sky, kept deliberately flat: no
+bloom, no ring, no frame.
+
+`scripts/build_avatar.py` locks the art to the palette and writes the proofs.
+The mark resolves to exactly `#F2F4F7`; the plate is held between `#030407` and
+`#090B10`, keeping its diagonal lift; nothing else is coloured.
+
+```bash
+.venv/bin/python scripts/build_avatar.py
+```
+
+Upload `assets/brand/avatar.png` under **Settings → Profile picture**; GitHub
+crops it to a circle, so `avatar-circle.png` is the proof to judge it by, and
+`avatar-64.png` is the size it appears at in feeds and comments.
 
 ## QA
 
