@@ -8,7 +8,6 @@
 
 <p align="center">
   <strong>Software Engineering Student · Frontend Developer · UI Designer</strong>
-
 </p>
 
 ---
@@ -74,4 +73,5 @@
   <img src="https://img.shields.io/badge/Figma-191715?style=for-the-badge&amp;logo=figma&amp;logoColor=B9914F" alt="Figma" height="27">
   <img src="https://img.shields.io/badge/Blender-191715?style=for-the-badge&amp;logo=blender&amp;logoColor=E9C46A" alt="Blender" height="27">
   <img src="https://img.shields.io/badge/Windhawk-191715?style=for-the-badge" alt="Windhawk" height="27">
+  <img src="https://img.shields.io/badge/Git-191715?style=for-the-badge&amp;logo=git&amp;logoColor=E9C46A" alt="Git" height="27">
 </p>
