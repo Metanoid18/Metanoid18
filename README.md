@@ -8,8 +8,7 @@
 
 <p align="center">
   <strong>Software Engineering Student · Frontend Developer · UI Designer</strong>
-  <br>
-  <a href="https://metanoid.com.ng">Portfolio ↗</a>
+
 </p>
 
 ---
