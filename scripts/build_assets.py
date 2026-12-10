@@ -25,6 +25,8 @@ OUT = rb.OUT
 CACHE = rb.CACHE
 GIF = OUT / "metanoid-space-banner.gif"
 PREVIEW = OUT / "metanoid-space-banner-preview.png"
+LIGHT = OUT / "metanoid-space-banner-light.png"
+LIGHT_FRAME = 110          # 4.40 s: calm sky, no meteor in flight
 SHEET = OUT / "metanoid-space-banner-frames.png"
 LOOPCHECK = OUT / "loop-boundary-check.png"
 
@@ -93,6 +95,12 @@ def main():
     preview_idx = 58
     Image.open(frames_dir / f"f{preview_idx:04d}.png").convert("RGB").save(PREVIEW)
 
+    # ---- light-mode pair: same sky, printed on paper ---------------------
+    light_lut = rb.colour_lut(rb.PALETTE_STOPS_LIGHT)
+    light_idx = r.quantise(r.frame_level(LIGHT_FRAME))
+    Image.fromarray(light_lut[light_idx]).save(LIGHT, optimize=True)
+    print("light png bytes:", LIGHT.stat().st_size)
+
     # ---- contact sheet + loop strip -------------------------------------
     tile_sheet(
         [frames_dir / f"f{n:04d}.png" for n in SHEET_FRAMES],
@@ -151,6 +159,8 @@ def main():
         "frame_duration_ms": durations[0],
         "durations_unique": sorted(set(durations)),
         "total_duration_s": round(sum(durations) / 1000.0, 3),
+        "light_png_bytes": LIGHT.stat().st_size,
+        "light_frame": LIGHT_FRAME,
         "gif_bytes": GIF.stat().st_size,
         "gif_mb": round(GIF.stat().st_size / 1e6, 2),
         "loop_count": loop_count,

@@ -1,0 +1,111 @@
+# METANOID — profile design system
+
+The profile page is one composition, not a stack of widgets. Every element —
+banner, charts, badges, rules, closing mark — is generated from code in
+`scripts/` and shares a single palette, a single measure and a single type
+scale. Nothing is loaded from a third-party card service.
+
+## Principles
+
+1. **One colour.** A cold monochrome ramp, near-black paper to silver ink.
+   Hue is the enemy of a starfield; there is no accent colour anywhere.
+2. **One measure.** Every panel is 880 units wide and stacks flush, so the
+   page reads as a printed spec sheet rather than a collage.
+3. **Type as vector.** SVG in a GitHub README cannot load a webfont, so every
+   glyph is converted to an outlined path with fontTools. Montserrat looks
+   identical on every machine; labels can never reflow or clip.
+4. **Paired schemes.** Each asset ships in a dark and a light variant, chosen
+   with `<picture><source media="(prefers-color-scheme: …)">`. The light
+   variant is not a tint — the banner becomes a star chart printed on paper.
+5. **Honest numbers.** Charts are drawn from `assets/stats/data.json`, a
+   snapshot of public GitHub data, not from a decorative random walk.
+
+## Palette
+
+| Token | Dark | Light | Use |
+|---|---|---|---|
+| `panel` | `#090C11` | `#FFFFFF` | card surface |
+| `panel_soft` | `#0D1118` | `#FAFBFC` | badge fill |
+| `line` | `#1C222C` | `#DDE2EA` | card border, hairlines |
+| `line_soft` | `#151B24` | `#EDF0F4` | internal dividers |
+| `ink` | `#EAEDF3` | `#101419` | headline text, figures |
+| `dim` | `#98A1B0` | `#525B68` | body text, icons |
+| `faint` | `#5B6472` | `#7E8795` | eyebrow labels |
+| `ghost` | `#39414E` | `#B7BEC9` | axis labels, legend |
+| `heat[0–4]` | `#0F131A → #D5DAE3` | `#EFF1F5 → #232A35` | heatmap levels |
+
+The banner uses its own photographic ramp (`#030407` … `#F2F4F7`) and its
+light counterpart (`#FBFCFD` … `#0A0D12`); both are documented in
+`assets/banner/TECHNICAL_REPORT.md`.
+
+## Type scale
+
+| Role | Weight | Size | Tracking |
+|---|---|---|---|
+| Eyebrow (panel label) | 600 | 9.0 | 0.26 em |
+| Micro (axis, legend) | 600 | 7.2–7.6 | 0.24 em |
+| Label (badge) | 600 | 9.5 | 0.14 em |
+| Body (legend rows) | 500 | 10 | 0.04 em |
+| Figure | 600 | 26 | 0.015 em |
+| Wordmark (banner) | 500 | 96 | 0.052 em |
+
+## Assets
+
+| File | Size | Contents |
+|---|---|---|
+| `assets/banner/metanoid-space-banner.gif` | 5.88 MB | animated dark banner, 12 s seamless loop |
+| `assets/banner/metanoid-space-banner-light.png` | 311 KB | light-mode banner, same sky printed on paper |
+| `assets/stats/activity-*.svg` | 57 KB | 53-week contribution heatmap |
+| `assets/stats/panels-*.svg` | 56 KB | metrics + language share, one band |
+| `assets/stats/toolkit-*.svg` | 81 KB | stack spec sheet with brand marks |
+| `assets/ornament/divider-*.svg` | 0.5 KB | hairline rule with a four-point star |
+| `assets/ornament/signature-*.svg` | 3 KB | closing mark |
+| `assets/icons/stack.json` | 16 KB | vendored Simple Icons paths (CC0) + 3 hand-drawn marks |
+
+## Rebuild
+
+```bash
+python -m venv .venv
+.venv/bin/pip install numpy pillow fonttools
+.venv/bin/python scripts/build_assets.py        # banner GIF + light pair
+.venv/bin/python scripts/build_profile_art.py   # panels, dividers, signature
+.venv/bin/python scripts/build_icons.py         # refresh vendored icons
+```
+
+Refresh the numbers behind the charts (needs an authenticated `gh`), then
+rebuild the artwork:
+
+```bash
+.venv/bin/python scripts/fetch_stats.py
+.venv/bin/python scripts/build_profile_art.py
+```
+
+`fetch_stats.py` stores only public data: profile counts, public repositories,
+the public contribution calendar and per-repository language bytes.
+
+## QA
+
+`scripts/svg_raster.py` rasterises the **shipped SVG files** (even-odd scanline
+fill, 3× supersampling, transform groups composed like a browser) so the
+artwork can be inspected pixel-for-pixel without cairo, rsvg or a browser:
+
+```bash
+.venv/bin/python scripts/svg_raster.py assets/stats/toolkit-dark.svg out.png
+```
+
+Every panel is checked this way — in both schemes, at README width — before it
+is committed. The banner has its own numeric verification; see
+`assets/banner/TECHNICAL_REPORT.md`.
+
+## Accessibility
+
+* Every `<svg>` carries `role="img"` and a descriptive `<title>`; every `<img>`
+  in the README carries descriptive `alt` text, including the figures drawn in
+  the charts.
+* Decorative rules use empty `alt`.
+* Measured contrast (WCAG 2.1): `#EAEDF3` on `#090C11` **16.7:1**,
+  `#98A1B0` **7.5:1**, `#75808F` **4.9:1**, `#555F6D` **3.0:1** (auxiliary axis
+  labels only); light scheme: `#101419` on white **18.5:1**, `#525B68`
+  **6.9:1**, `#69717F` **4.9:1**, `#8F97A5` **2.9:1**.
+* Nothing depends on colour to be understood: the language bar is labelled with
+  names and percentages, the heatmap has a numeric legend.
