@@ -8,7 +8,7 @@
 
 <p align="center">
   Software engineering student &nbsp;·&nbsp; frontend &amp; UI design &nbsp;·&nbsp; Python automation<br>
-  Windows customisation &nbsp;·&nbsp; Blender &nbsp;·&nbsp; <a href="https://metanoid.com.ng">metanoid.com.ng</a>
+  Windows customisation &nbsp;·&nbsp; Blender &nbsp;·&nbsp; metanoid.com.ng
 </p>
 
 <p align="center">
@@ -60,5 +60,5 @@
 </p>
 
 <p align="center">
-  <sub>Banner, charts, badges and type are generated from <a href="./scripts">scripts/</a> — no card services, no stock badges.</sub>
+  <sub>Banner, charts, badges and type are generated from <code>scripts/</code> — no card services, no stock badges.</sub>
 </p>
