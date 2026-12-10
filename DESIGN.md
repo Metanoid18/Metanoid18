@@ -60,11 +60,11 @@ light counterpart (`#FBFCFD` … `#0A0D12`); both are documented in
 | `assets/ornament/divider-*.svg` | 0.5 KB | hairline rule with a four-point star |
 | `assets/ornament/signature-*.svg` | 3 KB | closing mark |
 | `assets/icons/stack.json` | 16 KB | vendored Simple Icons paths (CC0) + 3 hand-drawn marks |
-| `assets/brand/avatar.png` | 212 KB | profile picture, 1024 px, palette-locked |
+| `assets/brand/avatar.png` | 438 KB | profile picture, 1024 px, palette-locked |
 | `assets/brand/avatar-circle.png` | 196 KB | circular-crop proof of the avatar |
 | `assets/brand/avatar-64.png` | 3 KB | 64 px proof of the avatar |
 | `assets/brand/mark.png` | 1.3 MB | the supplied logo, kept as the avatar's source |
-| `assets/brand/avatar-gen.png` | 740 KB | avatar art before the palette lock |
+| `assets/brand/avatar-gen.png` | 740 KB | the mark, keyed out of the supplied art |
 
 ## Rebuild
 
@@ -90,12 +90,19 @@ the public contribution calendar and per-repository language bytes.
 ## Profile picture
 
 The avatar is the supplied logo — the diamond with its opening, the tapering
-point and the chevron — on the same near-black sky, kept deliberately flat: no
-bloom, no ring, no frame.
+point and the chevron — kept flat and crisp, with no bloom, no ring and no
+frame, set on a sky built the same way the banner's is: a near-black plate
+lifted toward the upper left, one broad Milky Way band on the diagonal whose
+body is modulated by slow noise and fine grain, and a star field of roughly
+3 700 lights. Density follows a second noise map, so the sky is crowded in some
+places and almost bare in others; five named stars in the open sky left and
+right of the mark carry the banner's four-point flare. A rim vignette pulls the
+corners down so the circular crop never shows an edge.
 
-`scripts/build_avatar.py` locks the art to the palette and writes the proofs.
-The mark resolves to exactly `#F2F4F7`; the plate is held between `#030407` and
-`#090B10`, keeping its diagonal lift; nothing else is coloured.
+`scripts/build_avatar.py` composes that sky, keys the mark out of the supplied
+art, locks it to exactly `#F2F4F7` and writes the proofs. Every coloured value
+comes from the palette: `#030407` to `#090B10` for the plate, `#A8AFBA` for star
+light, `#F2F4F7` for the mark.
 
 ```bash
 .venv/bin/python scripts/build_avatar.py
