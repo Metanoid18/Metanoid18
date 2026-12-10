@@ -55,7 +55,6 @@ light counterpart (`#FBFCFD` … `#0A0D12`); both are documented in
 |---|---|---|
 | `assets/banner/metanoid-space-banner.gif` | 5.88 MB | animated dark banner, 12 s seamless loop |
 | `assets/banner/metanoid-space-banner-light.png` | 311 KB | light-mode banner, same sky printed on paper |
-| `assets/stats/activity-*.svg` | 57 KB | 53-week contribution heatmap |
 | `assets/stats/panels-*.svg` | 56 KB | metrics + language share, one band |
 | `assets/stats/toolkit-*.svg` | 81 KB | stack spec sheet with brand marks |
 | `assets/ornament/divider-*.svg` | 0.5 KB | hairline rule with a four-point star |

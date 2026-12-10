@@ -43,16 +43,6 @@ def streak(days: list[int]) -> tuple[int, int]:
     return longest, current
 
 
-def heat_level(v: int, thresholds: list[int]) -> int:
-    if v <= 0:
-        return 0
-    level = 1
-    for i, t in enumerate(thresholds, start=1):
-        if v >= t:
-            level = i
-    return min(level, 4)
-
-
 def main() -> None:
     user = gh("api", "user")
     repos = gh("api", f"users/{LOGIN}/repos?per_page=100&sort=pushed")
@@ -79,20 +69,6 @@ def main() -> None:
              for w in calendar["weeks"]]
     flat = [v for w in weeks for v in w]
 
-    # month label -> week index, taken from the first day of each month
-    months, seen = [], set()
-    for wi, w in enumerate(calendar["weeks"]):
-        for d in w["contributionDays"]:
-            date = dt.date.fromisoformat(d["date"])
-            key = (date.year, date.month)
-            if key not in seen and date.day <= 7:
-                seen.add(key)
-                months.append([wi, date.strftime("%b").upper()])
-
-    values = sorted(v for v in flat if v > 0)
-    q = [values[int(len(values) * p)] for p in (0.45, 0.65, 0.85)] if values else [1, 2, 3]
-    thresholds = sorted({max(1, int(round(x))) for x in q})
-
     longest, current = streak(flat[-371:])
     data = {
         "generated": dt.date.today().isoformat(),
@@ -118,17 +94,13 @@ def main() -> None:
             "start": calendar["weeks"][0]["contributionDays"][0]["date"],
             "end": calendar["weeks"][-1]["contributionDays"][-1]["date"],
             "weeks": weeks,
-            "months": months,
-            "thresholds": thresholds,
-            "levels": [[heat_level(v, thresholds) for v in w] for w in weeks],
         },
     }
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(data, indent=1) + "\n", encoding="utf-8")
     print("wrote", OUT, OUT.stat().st_size, "bytes")
     print(json.dumps({k: data["totals"][k] for k in data["totals"]}, indent=1))
-    print("thresholds", thresholds, "| languages",
-          [(l["name"], l["share"]) for l in languages])
+    print("languages", [(l["name"], l["share"]) for l in languages])
 
 
 if __name__ == "__main__":
