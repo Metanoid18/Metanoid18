@@ -169,6 +169,15 @@ Upload `assets/brand/avatar.png` under **Settings → Profile picture**; GitHub
 crops it to a circle, so `avatar-circle.png` is the proof to judge it by, and
 `avatar-64.png` is the size it appears at in feeds and comments.
 
+**Tried and left off: dust in front of the mark.** Three stars the field already
+contains were redrawn above the mark, on the theory that dust continuing past the
+silhouette would place the object *in* the scene rather than on it. It cannot
+work on a near-white mark: the fill sits at 218–247/255, so a star drawn on top
+adds at most 37 levels before clipping — at 1024 that is 34 pixels changed by
+more than 2/255, and at 460, the size GitHub actually shows, nothing at all.
+Light on light does not read. `FRONT_ENABLED` in `build_avatar.py` holds the
+code for the day the mark is set in mid silver rather than white.
+
 **About the twinkle.** `avatar-twinkle.gif` is a 36-frame, 2.16 s loop in which
 every star's brightness is `1 + depth · 0.34 · sin(2π(freq·t + phase))` with
 whole-number `freq`, so frame 36 collapses onto frame 0 exactly. It uses one

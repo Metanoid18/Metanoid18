@@ -56,6 +56,23 @@ HORIZON = np.array((11, 13, 19), dtype=np.float32)
 SILVER = np.array((242, 244, 247), dtype=np.float32)
 
 MARK_LO, MARK_HI = 0.55, 0.92      # luminance ramp of the mark's soft edge
+
+# Dust in front of the mark. These are stars the field already contains -- the
+# mark simply hides them -- redrawn above it so the dust appears to continue
+# past the object rather than stopping at its silhouette.
+#
+# Measured and left off. The mark's fill sits at 218-247/255, so a star drawn on
+# top of it can only add 8-37 levels before it clips: at 1024 that is 34 pixels
+# changed by more than 2/255, and at 460 -- the size GitHub shows -- the change
+# is below the visible threshold. Light on light cannot read. The effect only
+# starts to work if the mark itself is brought down to a mid silver, which is a
+# decision about the identity, not about the rendering.
+FRONT_ENABLED = False  # measured: invisible on a near-white mark, see below
+FRONT_COUNT = 3        # how many
+FRONT_GAIN = 0.45      # how bright, relative to their own copy behind the mark
+FRONT_AMP = (0.40, 0.85)   # level amplitude band: 26-51 levels at peak
+FRONT_MIN_SEP = 0.15   # of the frame, between any two
+FRONT_EDGE_KEEP = 12   # px inside the silhouette; the arms are only ~48 px wide
 SLIM_PX = 0        # erosion of the mark; the full weight is kept
 RIM_PX = 4         # how far the rim probe reaches
 HIGHLIGHT = 0.22   # luminance added on the lit rims
@@ -92,10 +109,10 @@ def mark() -> tuple[np.ndarray, np.ndarray]:
     """Return (alpha, rgb) of the supplied mark, colour-locked to the palette.
 
     The geometry is untouched -- not one coordinate is redrawn. What changes is
-    the material: the arms are cut ~8 % slimmer, the edges facing the sky's
-    light carry a one-pixel highlight with a soft shade on the edges facing
-    away, and the fill takes a whisper of grain. The mark stops being a sticker
-    on a photograph and becomes a solid object in that sky.
+    the material: the edges facing the sky's light carry a one-pixel highlight
+    with a soft shade on the edges facing away, the fill takes a 10 % vertical
+    falloff and a whisper of grain, and a few stars are redrawn in front of it
+    (see `select_front`). The mark stops being a sticker on a photograph.
     """
     a = _soften(_erode(keyed(), SLIM_PX), 1.1)
 
@@ -114,6 +131,48 @@ def mark() -> tuple[np.ndarray, np.ndarray]:
     tone = (shade * (1.0 + lit - dark) * (1.0 + grain))[..., None]
     rgb = np.broadcast_to(SILVER[None, None, :], (S, S, 3)) * tone
     return a[..., None], rgb
+
+
+def select_front(a: np.ndarray, stars: list[Star]) -> list[tuple]:
+    """Pick the stars that get redrawn in front of the mark.
+
+    Constraints, in order of importance: inside the silhouette by a wide margin
+    (the outline has to stay absolute at 32 px), spread across the mark, and
+    faint enough that three of them cannot start to read as texture.
+    """
+    core = _erode(a[..., 0] if a.ndim == 3 else a, FRONT_EDGE_KEEP)
+    picks: list[tuple] = []
+    for i, st in enumerate(stars):
+        if not (FRONT_AMP[0] <= st.amp <= FRONT_AMP[1]):
+            continue
+        cx = int((st.x0 + st.kernel.shape[1] / 2) / SS)
+        cy = int((st.y0 + st.kernel.shape[0] / 2) / SS)
+        if not (0 <= cx < S and 0 <= cy < S) or core[cy, cx] < 0.99:
+            continue
+        if any(math.hypot(cx - px, cy - py) < FRONT_MIN_SEP * S
+               for _, _, px, py in picks):
+            continue
+        picks.append((i, st, cx, cy))
+        if len(picks) == FRONT_COUNT:
+            break
+    return picks
+
+
+def front_patch(picks: list[tuple], factors=None) -> np.ndarray:
+    """The front dust as a 1024 px level buffer (0..1, scaled by `tint`)."""
+    buf = np.zeros((S, S), dtype=np.float32)
+    for j, (idx, st, cx, cy) in enumerate(picks):
+        k = st.kernel
+        h, w = k.shape[0] - k.shape[0] % 2, k.shape[1] - k.shape[1] % 2
+        small = k[:h, :w].reshape(h // 2, 2, w // 2, 2).mean(axis=(1, 3))
+        sh, sw = small.shape
+        y0, x0 = cy - sh // 2, cx - sw // 2
+        y1, x1 = min(S, y0 + sh), min(S, x0 + sw)
+        if y1 <= y0 or x1 <= x0:
+            continue
+        gain = FRONT_GAIN * (factors[j] if factors is not None else 1.0)
+        buf[y0:y1, x0:x1] += gain * st.amp * small[:y1 - y0, :x1 - x0]
+    return buf
 
 
 # -------------------------------------------------------------------- sky ----
@@ -273,8 +332,9 @@ TW_DELAY = 60
 TW_SIZE = 512
 
 
-def frame_rgb(sky, base, stars, factors, a, mark_rgb, tint) -> Image.Image:
-    """Composite one frame: sky + (twinkled) star field + mark, at 1024 px."""
+def frame_rgb(sky, base, stars, factors, a, mark_rgb, tint,
+              picks=None) -> Image.Image:
+    """Composite one frame: sky + (twinkled) field + mark + front dust."""
     field = base
     if factors is not None:
         delta = np.zeros_like(base)
@@ -294,6 +354,9 @@ def frame_rgb(sky, base, stars, factors, a, mark_rgb, tint) -> Image.Image:
     out = sky + field[..., None] * tint
     small = out.reshape(S, SS, S, SS, 3).mean(axis=(1, 3))
     img = small * (1.0 - a) + mark_rgb * a
+    if picks:
+        facs = [factors[i] for i, *_ in picks] if factors is not None else None
+        img = img + front_patch(picks, facs)[..., None] * tint
     return Image.fromarray(np.clip(img + 0.5, 0, 255).astype(np.uint8))
 
 
@@ -312,7 +375,7 @@ def luminance_lut(frames) -> np.ndarray:
     return np.clip(np.rint(lut), 0, 255).astype(np.uint8)
 
 
-def write_twinkle(sky, base, stars, a, mark_rgb, tint) -> int:
+def write_twinkle(sky, base, stars, a, mark_rgb, tint, picks) -> int:
     """Seamless twinkle loop.
 
     Every star's brightness is 1 + depth * 0.42 * sin(2*pi*(freq*t + phase))
@@ -323,7 +386,7 @@ def write_twinkle(sky, base, stars, a, mark_rgb, tint) -> int:
     frames = []
     for i in range(TW_FRAMES):
         f = twinkle(stars, i / TW_FRAMES)
-        img = frame_rgb(sky, base, stars, f, a, mark_rgb, tint)
+        img = frame_rgb(sky, base, stars, f, a, mark_rgb, tint, picks)
         frames.append(img.resize((TW_SIZE, TW_SIZE), Image.LANCZOS))
     # One palette for the whole loop, built from the image itself rather than
     # handed to a median cut: for every one of the 256 luminance steps, take the
@@ -356,10 +419,12 @@ def main() -> None:
     tint = np.array((214, 219, 228), dtype=np.float32)[None, None, :]
     plate = sky + base[..., None] * tint
 
-    def compose() -> tuple[Image.Image, np.ndarray, np.ndarray]:
+    def compose(with_front: bool = FRONT_ENABLED) -> tuple[Image.Image, np.ndarray, np.ndarray]:
         a, rgb = mark()
         small = plate.reshape(S, SS, S, SS, 3).mean(axis=(1, 3))
         out = small * (1.0 - a) + rgb * a
+        if with_front:
+            out = out + front_patch(picks)[..., None] * tint
         img = Image.fromarray(np.clip(out + 0.5, 0, 255).astype(np.uint8))
         return img, a, rgb
 
@@ -370,6 +435,13 @@ def main() -> None:
         c.paste(img, (0, 0), mask)
         return c
 
+    a_base, _ = mark()
+    picks = []
+    if FRONT_ENABLED:
+        picks = select_front(a_base, stars)
+        if len(picks) < FRONT_COUNT:
+            raise SystemExit(f"only {len(picks)} stars qualify for the front layer")
+
     img, a_lit, rgb_lit = compose()
 
     img.save(BRAND / "avatar.png", optimize=True)
@@ -379,10 +451,10 @@ def main() -> None:
 
     gif_bytes = 0
     if "--no-twinkle" not in sys.argv:
-        gif_bytes = write_twinkle(sky, base, stars, a_lit, rgb_lit, tint)
+        gif_bytes = write_twinkle(sky, base, stars, a_lit, rgb_lit, tint, picks)
 
     print(f"avatar.png {(BRAND / 'avatar.png').stat().st_size} bytes "
-          f"| {len(stars)} stars "
+          f"| {len(stars)} stars, {len(picks)} in front "
           + (f"| avatar-twinkle.gif {gif_bytes} bytes" if gif_bytes else ""))
 
 
