@@ -171,12 +171,13 @@ crops it to a circle, so `avatar-circle.png` is the proof to judge it by, and
 
 **Tried and left off: dust in front of the mark.** Three stars the field already
 contains were redrawn above the mark, on the theory that dust continuing past the
-silhouette would place the object *in* the scene rather than on it. It cannot
-work on a near-white mark: the fill sits at 218–247/255, so a star drawn on top
-adds at most 37 levels before clipping — at 1024 that is 34 pixels changed by
-more than 2/255, and at 460, the size GitHub actually shows, nothing at all.
-Light on light does not read. `FRONT_ENABLED` in `build_avatar.py` holds the
-code for the day the mark is set in mid silver rather than white.
+silhouette would place the object *in* the scene rather than on it. The limit is
+arithmetic: the fill sits at 218–247/255, so a star drawn on top has only 8–37
+levels of headroom before it clips to 255, and no amount of brightness or size
+raises that ceiling. At 460 — the size GitHub shows — it survives as a single
+faint pixel: present, measurable (peak Δ ≈ 30/255), and invisible in use. Light
+on light cannot read. `FRONT_ENABLED` in `build_avatar.py` holds the code for a
+mark set in silver rather than white, where the headroom roughly triples.
 
 **About the twinkle.** `avatar-twinkle.gif` is a 36-frame, 2.16 s loop in which
 every star's brightness is `1 + depth · 0.34 · sin(2π(freq·t + phase))` with
