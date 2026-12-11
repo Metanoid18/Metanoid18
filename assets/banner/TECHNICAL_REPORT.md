@@ -12,7 +12,7 @@ light-mode counterpart so the page is complete in both colour schemes.
 This revision adds a third member to the family: a dark still of the same
 instant the light banner uses, served to readers who ask for reduced motion.
 It also re-quantises the animation onto a compacted palette, which takes the GIF
-from **5,884,212 B to 2,303,808 B** — a 60.9 % cut — while every one of the
+from **5,884,212 B to 2,298,274 B** — a 61.0 % cut — while every one of the
 1,080,000 pixels of all 300 frames stays within **1/255** of the approved
 release. What the eye sees is unchanged; what the browser downloads is not.
 
@@ -20,12 +20,12 @@ release. What the eye sees is unchanged; what the browser downloads is not.
 
 | File | Purpose | Size |
 |---|---|---|
-| `metanoid-space-banner.gif` | Final animated banner, infinite loop | 2.30 MB (2,303,808 B) |
-| `metanoid-space-banner-preview.png` | Static preview, frame 058 (2.32 s, meteor in flight) | 191 KB |
-| `metanoid-space-banner-frames.png` | Contact sheet, 12 representative frames | 418 KB |
+| `metanoid-space-banner.gif` | Final animated banner, infinite loop | 2.30 MB (2,298,274 B) |
+| `metanoid-space-banner-preview.png` | Static preview, frame 058 (2.32 s, meteor in flight) | 196 KB |
+| `metanoid-space-banner-frames.png` | Contact sheet, 12 representative frames | 426 KB |
 | `loop-boundary-check.png` | QA extra: frames 296–299 → 000–003 across the seam | 76 KB |
-| `metanoid-space-banner-light.png` | Light-mode pair: the same sky printed on paper, frame 110 (4.40 s) | 253 KB |
-| `metanoid-space-banner-still.png` | Dark still of frame 110, for `prefers-reduced-motion` | 203 KB |
+| `metanoid-space-banner-light.png` | Light-mode pair: the same sky printed on paper, frame 110 (4.40 s) | 258 KB |
+| `metanoid-space-banner-still.png` | Dark still of frame 110, for `prefers-reduced-motion` | 207 KB |
 
 Source: `scripts/render_banner.py` (scene + animation) and
 `scripts/build_assets.py` (encode + verification). Reproduce with:
@@ -99,16 +99,26 @@ apply and the animated banner is the default for everyone else.
 | Element | Type | Size / spacing | Level |
 |---|---|---|---|
 | Eyebrow | Montserrat SemiBold | 12.5 px, 0.32 em tracking | silver (0.67) |
-| Wordmark | Montserrat Medium | **96 px**, 0.052 em tracking | soft white (1.0) |
-| Accent rule | 1 px, 46 px wide | centred under wordmark | silver (0.58) |
-| Descriptor | Montserrat Medium | 15 px, 0.20 em tracking | silver (0.75) |
+| Wordmark | **EB Garamond SemiBold** | **104 px** (cap-height match to the old 96 px sans), 0.075 em tracking | soft white (1.0) |
+| Descriptor | **EB Garamond Italic Medium** | 26 px, sentence case, 0.40 px tracking | silver (0.80) |
 | Header rule | 1 px, full content width | under eyebrow | grey (0.27) |
 
-The wordmark is 1.26× the size of the previous static header and uses the
-same three-part information hierarchy: eyebrow, name, descriptor. All type is
-rendered at 2× and composited above the sky with a feathered darkening pocket
-behind it, so stars never compete with the letterforms. The banner is
-monochrome; no warm accent colour is used.
+The wordmark is cap-matched — 104 × 0.650 = 67.6 px against 96 × 0.700 = 67.2 px
+— so the new face does not change the scale the old static SVG header set; it
+changes the voice. Eight wide capitals in a Garamond need air, hence the wider
+tracking: the lockup measures 635 px against the old 586 px.
+
+The subtitle is sentence case italic rather than tracked capitals. At README
+width the banner is scaled to 0.73, and a tracked 15 px cap band at that size
+reads as grey texture; an italic at 26 px keeps its shape. The 46 px accent rule
+that used to sit between them was removed with it — under an italic subtitle it
+read as a stray underline.
+
+The eyebrow stays in Montserrat on purpose: at 12.5 px a Garamond hairline is
+thinner than one device pixel once the banner is scaled down, so the two voices
+split by size, not by taste. All type is rendered at 2× and composited above the
+sky with a feathered darkening pocket behind it, so stars never compete with the
+letterforms. The banner is monochrome; no warm accent colour is used.
 
 ## Realism work
 
@@ -239,6 +249,7 @@ Everything else stands:
   than through camo, so it is fetched once and cached; it is still the heaviest
   thing on the page by a factor of ten.
 * GIF has no motion blur; meteor trails are part of the artwork.
-* Montserrat is not redistributed. `render_banner.py` downloads the
-  SIL-OFL variable font from the Google Fonts repository on first run
-  (falling back to DejaVu Sans offline).
+* Neither face is redistributed. `scripts/fonts.py` downloads the SIL-OFL
+  variable fonts (Montserrat, EB Garamond roman and italic) from the Google
+  Fonts repository on first run — validating the bytes, since the API answers
+  with JSON unless asked for raw — and falls back to DejaVu Sans offline.
