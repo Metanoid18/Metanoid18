@@ -81,7 +81,8 @@ def metrics(t: dict, d: dict) -> Canvas:
         (241, 172, str(d["totals"]["longest_streak"]), "LONGEST STREAK"),
     ]
     for x, base, value, label in cells:
-        c.text(value, x, base, TYPE["number"] - 4, 600, 0.4, t["ink"])
+        c.text(value, x, base, TYPE["figure"], 600, 0.35, t["ink"],
+               family="serif", figures="lf")
         c.text(label, x, base + 17, 7.6, 600, 2.0, t["faint"])
     return c
 

@@ -9,7 +9,8 @@ All motion is periodic over CYCLE seconds and every star's twinkle
 frequency is an integer number of cycles per loop, so frame N would be
 identical to frame 0 and the loop is mathematically seamless.
 
-Dependencies: numpy, Pillow.  Montserrat (OFL) is used for typography.
+Dependencies: numpy, Pillow, fontTools.  EB Garamond + Montserrat (both
+SIL OFL 1.1) carry the typography.
 """
 
 from __future__ import annotations
@@ -147,59 +148,23 @@ def gaussian_patch(sigma, spike=None, spike_len=0.0, spike_amp=0.0):
 
 
 # -------------------------------------------------------------------- text --
-FONT_URL = ("https://api.github.com/repos/google/fonts/contents/ofl/"
-            "montserrat/Montserrat%5Bwght%5D.ttf")
+# Type comes from one library (fonts.py): EB Garamond for the display voice,
+# Montserrat for micro-labels. The wordmark is cap-matched to the old 96 px
+# sans lockup (96 x 0.700 = 104 x 0.650) so the header keeps its scale.
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-
-DEJAVU = Path("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf")
-TTF_MAGIC = (b"\x00\x01\x00\x00", b"true", b"OTTO")
-
-
-def _is_font(p: Path) -> bool:
-    try:
-        with p.open("rb") as fh:
-            head = fh.read(4)
-        return p.stat().st_size > 50_000 and head in TTF_MAGIC
-    except OSError:
-        return False
+import fonts as typeface  # noqa: E402
 
 
 def font_path() -> Path:
-    """Montserrat (SIL OFL 1.1), cached in .cache/fonts.
-
-    The API endpoint serves raw bytes only when asked; without the Accept
-    header it answers with JSON metadata, which used to be cached as if it
-    were a font and then broke every later build. The download is now
-    validated, and a bad cache is discarded rather than trusted.
-    """
-    FONT_CACHE.mkdir(parents=True, exist_ok=True)
-    p = FONT_CACHE / "Montserrat.ttf"
-    if p.exists() and not _is_font(p):
-        print("  cached font was not a font - discarding", flush=True)
-        p.unlink()
-    if not p.exists():
-        try:
-            print("· downloading Montserrat (OFL) ...", flush=True)
-            req = urllib.request.Request(
-                FONT_URL, headers={"Accept": "application/vnd.github.raw"})
-            with urllib.request.urlopen(req, timeout=60) as r:
-                data = r.read()
-            if len(data) < 50_000 or data[:4] not in TTF_MAGIC:
-                raise ValueError(f"not a font ({len(data)} bytes)")
-            p.write_bytes(data)
-        except Exception as exc:  # graceful fallback
-            print("  font download failed:", exc, "-> DejaVu Sans", flush=True)
-            return DEJAVU
-    return p
+    """The sans face — kept for callers that only need a body font."""
+    return typeface.variable("sans")
 
 
-def load_font(size: int, weight: int) -> ImageFont.FreeTypeFont:
-    f = ImageFont.truetype(str(font_path()), size)
-    try:
-        f.set_variation_by_axes([weight])
-    except Exception:
-        pass
-    return f
+def load_font(size: int, weight: int, family: str = "sans",
+              figures: str | None = None) -> ImageFont.FreeTypeFont:
+    return ImageFont.truetype(str(typeface.static(family, weight, figures)),
+                              int(round(size)))
 
 
 def tracked_width(font, text, tracking):
@@ -232,26 +197,29 @@ def text_layer() -> np.ndarray:
     dd.rectangle([76 * SS, hy, 1124 * SS, hy + SS - 1], fill=70)
 
     # wordmark -------------------------------------------------------------
-    wm_size = 96 * SS
-    wm_track = 0.052 * wm_size
-    wm_font = load_font(wm_size, 500)
+    # EB Garamond Semibold. A Garamond set in caps and given air reads like an
+    # engraved plate; the tracking is what keeps eight wide capitals from
+    # fusing at banner scale.
+    wm_size = 104 * SS
+    wm_track = 0.075 * wm_size
+    wm_font = load_font(wm_size, 600, "serif")
     wm = "METANOID"
     wm_w = tracked_width(wm_font, wm, wm_track)
     wm_x = (W2 - wm_w) / 2
     draw_tracked(dw, wm_x, 186 * SS, wm, wm_font, wm_track)
 
-    # small accent rule under the wordmark ---------------------------------
-    ay = round(210 * SS)
-    line_w = round(23 * SS)
-    dd.rectangle([W2 // 2 - line_w, ay, W2 // 2 + line_w, ay + SS - 1], fill=148)
+    # (the short accent rule that used to sit here is gone: with an italic
+    # subtitle under a serif wordmark it read as a stray underline)
 
     # tagline --------------------------------------------------------------
-    tag_size = 15 * SS
-    tag_track = 0.20 * tag_size
-    tag_font = load_font(int(round(tag_size)), 500)
-    tag = "SOFTWARE   ·   INTERFACES   ·   SYSTEMS"
+    # Sentence case in italic: the counterweight to a hard-sans eyebrow, and
+    # legible at small widths where tracked capitals turn into a grey band.
+    tag_size = 26 * SS
+    tag_track = 0.40 * SS
+    tag_font = load_font(tag_size, 500, "serif-italic")
+    tag = "Software  \u00b7  Interfaces  \u00b7  Systems"
     tag_w = tracked_width(tag_font, tag, tag_track)
-    draw_tracked(dd, (W2 - tag_w) / 2, 236 * SS, tag, tag_font, tag_track, fill=190)
+    draw_tracked(dd, (W2 - tag_w) / 2, 239 * SS, tag, tag_font, tag_track, fill=205)
 
     wm_mask = np.asarray(wm_canvas, dtype=np.float32) / 255.0
     deco_mask = np.asarray(deco, dtype=np.float32) / 255.0

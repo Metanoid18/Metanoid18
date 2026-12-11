@@ -14,7 +14,10 @@ and one set of rules.
 * **PNG** for design QA, rasterised with Pillow from the same recorded scene
   (real TTF text at 3x, downsampled).  No cairo/rsvg dependency needed.
 
-Montserrat (SIL OFL 1.1) is fetched once into .cache/fonts.
+Two faces share the system (see fonts.py): Montserrat (SIL OFL 1.1) for
+micro-labels and anything that must stay crisp at 8-10 px, EB Garamond
+(SIL OFL 1.1) for the display voice -- the wordmark, the italic tagline and the
+stat figures. Both are fetched once into .cache/fonts.
 """
 
 from __future__ import annotations
@@ -71,50 +74,36 @@ TYPE = {
     "body": 11.0,
     "lead": 13.0,
     "number": 30.0,
+    "figure": 31.0,     # EB Garamond lining figures, optical match to 26 px sans
 }
 
-FONT_URL = ("https://api.github.com/repos/google/fonts/contents/ofl/"
-            "montserrat/Montserrat%5Bwght%5D.ttf")
+from fonts import cap_height, static, ttfont  # noqa: E402  (scripts/ on path)
 
-_FONTS: dict[int, TTFont] = {}
-_PIL_FONTS: dict[tuple[int, int], ImageFont.FreeTypeFont] = {}
+FAMILIES = ("sans", "serif", "serif-italic")
 
 
-def font_file() -> Path:
-    FONT_CACHE.mkdir(parents=True, exist_ok=True)
-    p = FONT_CACHE / "Montserrat.ttf"
-    if not p.exists():
-        req = urllib.request.Request(
-            FONT_URL,
-            headers={"User-Agent": "metanoid-profile",
-                     "Accept": "application/vnd.github.raw"},
-        )
-        p.write_bytes(urllib.request.urlopen(req).read())
-    return p
+def font(weight: int, family: str = "sans",
+         figures: str | None = None) -> TTFont:
+    return ttfont(family, weight, figures)
 
 
-def font(weight: int) -> TTFont:
-    if weight not in _FONTS:
-        _FONTS[weight] = instantiateVariableFont(TTFont(font_file()),
-                                                 {"wght": weight})
-    return _FONTS[weight]
+def font_file(family: str, weight: int, figures: str | None = None) -> Path:
+    return static(family, weight, figures)
 
 
-def pil_font(size: int, weight: int) -> ImageFont.FreeTypeFont:
-    key = (size, weight)
+def pil_font(size: int, weight: int, family: str = "sans",
+             figures: str | None = None) -> ImageFont.FreeTypeFont:
+    key = (size, weight, family, figures)
     if key not in _PIL_FONTS:
-        f = ImageFont.truetype(str(font_file()), size)
-        try:
-            f.set_variation_by_axes([weight])
-        except Exception:
-            pass
-        _PIL_FONTS[key] = f
+        _PIL_FONTS[key] = ImageFont.truetype(str(font_file(family, weight,
+                                                           figures)), size)
     return _PIL_FONTS[key]
 
 
 def text_width(s: str, size: float, weight: int = 500,
-               tracking: float = 0.0) -> float:
-    f = font(weight)
+               tracking: float = 0.0, family: str = "sans",
+               figures: str | None = None) -> float:
+    f = font(weight, family, figures)
     upm = f["head"].unitsPerEm
     scale = size / upm
     cmap = f.getBestCmap()
@@ -167,11 +156,13 @@ class Canvas:
                              opacity=opacity))
 
     def text(self, s, x, baseline, size, weight=500, tracking=0.0,
-             fill="#FFFFFF", anchor="start", opacity=1.0):
+             fill="#FFFFFF", anchor="start", opacity=1.0,
+             family="sans", figures=None):
         self.ops.append(dict(k="text", s=s, x=x, baseline=baseline, size=size,
                              weight=weight, tracking=tracking, fill=fill,
-                             anchor=anchor, opacity=opacity))
-        return text_width(s, size, weight, tracking)
+                             anchor=anchor, opacity=opacity, family=family,
+                             figures=figures))
+        return text_width(s, size, weight, tracking, family, figures)
 
     def icon(self, d, x, y, size, fill, stroke=False, opacity=1.0,
              stroke_width=1.7):
@@ -196,7 +187,7 @@ class Canvas:
 
     # -- text as outlines ---------------------------------------------------
     def _text_markup(self, op) -> tuple[str, str]:
-        f = font(op["weight"])
+        f = font(op["weight"], op.get("family", "sans"), op.get("figures"))
         upm = f["head"].unitsPerEm
         scale = op["size"] / upm
         cmap = f.getBestCmap()
@@ -343,9 +334,12 @@ class Canvas:
                            (op["cx"] + op["r"]) * S, (op["cy"] + op["r"]) * S],
                           fill=_hex(op["fill"]) + (a,))
             elif k == "text":
-                f = pil_font(int(round(op["size"] * S)), op["weight"])
+                family = op.get("family", "sans")
+                figures = op.get("figures")
+                f = pil_font(int(round(op["size"] * S)), op["weight"], family,
+                             figures)
                 total = text_width(op["s"], op["size"], op["weight"],
-                                   op["tracking"])
+                                   op["tracking"], family, figures)
                 x = op["x"]
                 if op["anchor"] == "middle":
                     x -= total / 2
@@ -354,7 +348,8 @@ class Canvas:
                 for ch in op["s"]:
                     d.text((x * S, op["baseline"] * S), ch, font=f,
                            fill=_hex(op["fill"]) + (a,), anchor="ls")
-                    x += text_width(ch, op["size"], op["weight"]) + op["tracking"]
+                    x += text_width(ch, op["size"], op["weight"], 0.0, family,
+                                    figures) + op["tracking"]
         img = img.resize((int(self.w), int(self.h)), Image.LANCZOS)
         path.parent.mkdir(parents=True, exist_ok=True)
         img.save(path)
