@@ -61,12 +61,12 @@ MARK_LO, MARK_HI = 0.55, 0.92      # luminance ramp of the mark's soft edge
 # mark simply hides them -- redrawn above it so the dust appears to continue
 # past the object rather than stopping at its silhouette.
 #
-# This is the arithmetic that decides whether the layer is worth anything. On a
-# 218-247 fill a star has 8-37 levels of headroom before it clips, and at 460 it
-# is a single faint pixel: present, invisible. On the 180-200 fill below the
-# headroom is 55-75 and the same stars read as points of light in front of the
-# object. Same code, different outcome -- it is the tone that earns the effect.
-FRONT_ENABLED = True   # reads now that the fill is silver, see SHADE_BASE
+# Measured and left off, on arithmetic. On a 218-247 fill a star has 8-37 levels
+# of headroom before it clips to 255 and no brightness or size raises that
+# ceiling: at 460 it is a single faint pixel, present and invisible. It only
+# starts to work once the fill drops to silver (0.75, 180-200), where the
+# headroom is 55-75 -- and the white mark is wanted, so the effect goes.
+FRONT_ENABLED = False  # see SHADE_BASE
 FRONT_COUNT = 3        # how many
 FRONT_GAIN = 0.45      # how bright, relative to their own copy behind the mark
 FRONT_AMP = (0.40, 0.85)   # level amplitude band, i.e. 86-182 levels x tint
@@ -74,12 +74,10 @@ FRONT_MIN_SEP = 0.15   # of the frame, between any two
 FRONT_EDGE_KEEP = 12   # px inside the silhouette; the arms are only ~48 px wide
 SLIM_PX = 0        # erosion of the mark; the full weight is kept
 RIM_PX = 4         # how far the rim probe reaches
-# The fill is mid silver, not white. At 218-247/255 a star drawn on top has only
-# 8-37 levels of headroom before it clips, so foreground dust can never read; at
-# 180-200 it has 55-75. The mark becomes an object that light falls on instead of
-# a white shape laid over the sky. It is deliberately no longer the wordmark's
-# #F2F4F7 -- silver here, white there, because the jobs differ.
-SHADE_BASE = 0.750     # tone of the fill
+# The fill is white. A silver fill (0.750) makes the mark read as a metal object
+# lit by the sky -- and is the only way the front dust can register -- but it
+# also parts company with the wordmark's #F2F4F7, and that was the wrong trade.
+SHADE_BASE = 0.900     # tone of the fill
 SHADE_FALLOFF = 0.100  # extra tone from the bottom of the frame to the top
 
 HIGHLIGHT = 0.22   # luminance added on the lit rims
@@ -119,8 +117,7 @@ def mark() -> tuple[np.ndarray, np.ndarray]:
     the material: the edges facing the sky's light carry a one-pixel highlight
     with a soft shade on the edges facing away, the fill takes a 10 % vertical
     falloff and a whisper of grain, and a few stars are redrawn in front of it
-    (see `select_front`). The fill is mid silver rather than white, which is what
-    lets the front dust read at all. The mark stops being a sticker on a
+    (see `select_front`, currently off). The mark stops being a sticker on a
     photograph.
     """
     a = _soften(_erode(keyed(), SLIM_PX), 1.1)
