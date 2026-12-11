@@ -1,8 +1,10 @@
 <p align="center">
   <picture>
+    <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: light)" srcset="./assets/banner/metanoid-space-banner-light.png">
+    <source media="(prefers-reduced-motion: reduce)" srcset="./assets/banner/metanoid-space-banner-still.png">
     <source media="(prefers-color-scheme: dark)" srcset="./assets/banner/metanoid-space-banner.gif">
     <source media="(prefers-color-scheme: light)" srcset="./assets/banner/metanoid-space-banner-light.png">
-    <img src="./assets/banner/metanoid-space-banner.gif" width="100%" alt="Metanoid — an animated monochrome starfield banner">
+    <img src="./assets/banner/metanoid-space-banner.gif" width="100%" alt="Metanoid — a monochrome starfield banner">
   </picture>
 </p>
 

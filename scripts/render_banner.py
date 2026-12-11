@@ -79,6 +79,30 @@ def colour_lut(stops=None) -> np.ndarray:
     return np.clip(np.round(lut), 0, 255).astype(np.uint8)
 
 
+def compact_palette(lut: np.ndarray, tol: int = 1):
+    """Merge neighbouring ramp entries that differ by <= tol per channel.
+
+    The 256-step ramp is fine-grained by design, but many adjacent entries are
+    within one 8-bit step of each other -- indistinguishable, and pure entropy
+    for GIF's LZW. Collapsing them keeps every pixel inside `tol`/255 of its
+    original colour and roughly halves the file.
+
+    Returns `(index_map, palette)`: `index_map` is a 256-entry table that
+    rewrites a ramp index into the compact palette, `palette` is the compact
+    N x 3 colour table.
+    """
+    lut = lut.astype(np.int16)
+    index_map = np.zeros(lut.shape[0], np.uint8)
+    palette = [lut[0]]
+    for i in range(1, lut.shape[0]):
+        if np.abs(lut[i] - palette[-1]).max() <= tol:
+            index_map[i] = len(palette) - 1
+        else:
+            palette.append(lut[i])
+            index_map[i] = len(palette) - 1
+    return index_map, np.array(palette, dtype=np.uint8)
+
+
 # ------------------------------------------------------------------ utils --
 def band_centre(x):
     """Centre line of the milky-way band, in 1x pixel coordinates."""
@@ -127,16 +151,45 @@ FONT_URL = ("https://api.github.com/repos/google/fonts/contents/ofl/"
             "montserrat/Montserrat%5Bwght%5D.ttf")
 
 
+DEJAVU = Path("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf")
+TTF_MAGIC = (b"\x00\x01\x00\x00", b"true", b"OTTO")
+
+
+def _is_font(p: Path) -> bool:
+    try:
+        with p.open("rb") as fh:
+            head = fh.read(4)
+        return p.stat().st_size > 50_000 and head in TTF_MAGIC
+    except OSError:
+        return False
+
+
 def font_path() -> Path:
+    """Montserrat (SIL OFL 1.1), cached in .cache/fonts.
+
+    The API endpoint serves raw bytes only when asked; without the Accept
+    header it answers with JSON metadata, which used to be cached as if it
+    were a font and then broke every later build. The download is now
+    validated, and a bad cache is discarded rather than trusted.
+    """
     FONT_CACHE.mkdir(parents=True, exist_ok=True)
     p = FONT_CACHE / "Montserrat.ttf"
+    if p.exists() and not _is_font(p):
+        print("  cached font was not a font - discarding", flush=True)
+        p.unlink()
     if not p.exists():
         try:
             print("· downloading Montserrat (OFL) ...", flush=True)
-            urllib.request.urlretrieve(FONT_URL, p)
+            req = urllib.request.Request(
+                FONT_URL, headers={"Accept": "application/vnd.github.raw"})
+            with urllib.request.urlopen(req, timeout=60) as r:
+                data = r.read()
+            if len(data) < 50_000 or data[:4] not in TTF_MAGIC:
+                raise ValueError(f"not a font ({len(data)} bytes)")
+            p.write_bytes(data)
         except Exception as exc:  # graceful fallback
             print("  font download failed:", exc, "-> DejaVu Sans", flush=True)
-            return Path("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf")
+            return DEJAVU
     return p
 
 
