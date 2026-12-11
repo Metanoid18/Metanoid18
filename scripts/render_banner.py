@@ -178,23 +178,20 @@ def draw_tracked(draw, x, baseline, text, font, tracking, fill=255):
 
 
 def text_layer() -> np.ndarray:
-    """Antialiased typographic layer rendered at SS resolution (0..1)."""
+    """Antialiased typographic layer rendered at SS resolution (0..1).
+
+    Two lines: the name and one epigraph. The eyebrow, its hairline and the
+    wordmark's accent rule are gone -- with a single italic line beneath the
+    name, they were three ways of framing the same thing.
+
+    The block is centred on the cap band rather than on the baseline: cap top
+    84, epigraph descender 216, so the ink sits on the optical centre of the
+    plate instead of hanging off it.
+    """
     wm_canvas = Image.new("L", (W2, H2), 0)
     deco = Image.new("L", (W2, H2), 0)
     dw = ImageDraw.Draw(wm_canvas)
     dd = ImageDraw.Draw(deco)
-
-    # eyebrow -------------------------------------------------------------
-    eb_size = int(round(12.5 * SS))
-    eb_font = load_font(eb_size, 600)
-    eb_track = 0.32 * eb_size
-    eb = "METANOID18   /   PERSONAL PROFILE"
-    eb_w = tracked_width(eb_font, eb, eb_track)
-    draw_tracked(dd, (W2 - eb_w) / 2, 50 * SS, eb, eb_font, eb_track, fill=170)
-
-    # full-width hairline --------------------------------------------------
-    hy = round(72 * SS)
-    dd.rectangle([76 * SS, hy, 1124 * SS, hy + SS - 1], fill=70)
 
     # wordmark -------------------------------------------------------------
     # EB Garamond Semibold. A Garamond set in caps and given air reads like an
@@ -206,20 +203,17 @@ def text_layer() -> np.ndarray:
     wm = "METANOID"
     wm_w = tracked_width(wm_font, wm, wm_track)
     wm_x = (W2 - wm_w) / 2
-    draw_tracked(dw, wm_x, 186 * SS, wm, wm_font, wm_track)
+    draw_tracked(dw, wm_x, 152 * SS, wm, wm_font, wm_track)
 
-    # (the short accent rule that used to sit here is gone: with an italic
-    # subtitle under a serif wordmark it read as a stray underline)
-
-    # tagline --------------------------------------------------------------
-    # Sentence case in italic: the counterweight to a hard-sans eyebrow, and
-    # legible at small widths where tracked capitals turn into a grey band.
-    tag_size = 26 * SS
-    tag_track = 0.40 * SS
+    # epigraph -------------------------------------------------------------
+    # Sentence case in italic, one line, closed with a full stop: it reads as a
+    # dedication rather than a category label.
+    tag_size = 28 * SS
+    tag_track = 0.35 * SS
     tag_font = load_font(tag_size, 500, "serif-italic")
-    tag = "Software  \u00b7  Interfaces  \u00b7  Systems"
+    tag = "Drawn to the unexplored."
     tag_w = tracked_width(tag_font, tag, tag_track)
-    draw_tracked(dd, (W2 - tag_w) / 2, 239 * SS, tag, tag_font, tag_track, fill=205)
+    draw_tracked(dd, (W2 - tag_w) / 2, 210 * SS, tag, tag_font, tag_track, fill=205)
 
     wm_mask = np.asarray(wm_canvas, dtype=np.float32) / 255.0
     deco_mask = np.asarray(deco, dtype=np.float32) / 255.0
