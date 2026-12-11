@@ -61,11 +61,11 @@ MARK_LO, MARK_HI = 0.55, 0.92      # luminance ramp of the mark's soft edge
 # mark simply hides them -- redrawn above it so the dust appears to continue
 # past the object rather than stopping at its silhouette.
 #
-# Measured and left off. The mark's fill sits at 218-247/255, so a star drawn on
-# top of it can only add 8-37 levels before it clips: at 1024 that is 34 pixels
-# changed by more than 2/255, and at 460 -- the size GitHub shows -- the change
-# is below the visible threshold. Light on light cannot read. The effect only
-# starts to work if the mark itself is brought down to a mid silver, which is a
+# Measured and left off, on arithmetic. The fill sits at 218-247/255, so a star
+# drawn on top has only 8-37 levels of headroom before it clips to 255 -- no
+# brightness or size raises that ceiling. At 460 the star is under a pixel: peak
+# delta ~30/255, present and invisible. Light on light cannot read. In silver
+# (~0.75, fill 180-200) the headroom triples and the dust registers; that is a
 # decision about the identity, not about the rendering.
 FRONT_ENABLED = False  # measured: invisible on a near-white mark, see below
 FRONT_COUNT = 3        # how many
