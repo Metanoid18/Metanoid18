@@ -95,10 +95,10 @@ name they were three ways of framing the same thing.
 | `assets/ornament/divider-*.svg` | 0.5 KB | hairline rule with a four-point star |
 | `assets/ornament/signature-*.svg` | 3 KB | closing mark |
 | `assets/icons/stack.json` | 16 KB | vendored Simple Icons paths (CC0) + 3 hand-drawn marks |
-| `assets/brand/avatar.png` | 782 KB | profile picture, 1024 px, palette-locked — the file to upload |
-| `assets/brand/avatar-circle.png` | 685 KB | circular-crop proof of the avatar |
+| `assets/brand/avatar.png` | 783 KB | profile picture, 1024 px, palette-locked — the file to upload |
+| `assets/brand/avatar-circle.png` | 687 KB | circular-crop proof of the avatar |
 | `assets/brand/avatar-64.png` | 6 KB | 64 px proof of the avatar |
-| `assets/brand/avatar-twinkle.gif` | 311 KB | 512 px, 36-frame twinkle loop for places that animate |
+| `assets/brand/avatar-twinkle.gif` | 310 KB | 512 px, 36-frame twinkle loop for places that animate |
 | `assets/brand/mark.png` | 1.3 MB | the supplied logo, kept as the avatar's source |
 | `assets/brand/avatar-gen.png` | 740 KB | the mark, keyed out of the supplied art |
 | `assets/preview/page-dark.png` | 260 KB | the whole page composed at GitHub's README measure |
@@ -134,11 +134,14 @@ The avatar is the supplied logo — the diamond with its opening, the tapering
 point and the chevron — and **not one coordinate of it is redrawn**. What the
 build changes is its material, so it stops reading as a sticker on a photograph:
 
-* the geometry is kept at full weight, then given a light direction — a
-  one-pixel highlight along the edges facing the sky's light, a soft shade on
-  the edges facing away, and a 10 % vertical falloff from the top;
+* the geometry is kept at full weight, and the fill is **mid silver**
+  (`#C1C2C5`, 186–205/255) rather than white, so light can be seen to fall on
+  it — a highlight along the edges facing the sky's light, a soft shade on the
+  edges facing away, and a 10 % vertical falloff from the top;
 * 3 % grain inside the fill, so the mark is made of the same material as the
   plate rather than of flat ink;
+* three stars redrawn **in front of** it, so the dust appears to continue past
+  the silhouette instead of stopping at it (see below);
 * a soft edge throughout, no bloom, no ring, no frame.
 
 It sits on a sky built the way the banner's is, but with more depth in it:
@@ -158,7 +161,9 @@ It sits on a sky built the way the banner's is, but with more depth in it:
 `scripts/build_avatar.py` composes that sky, keys the mark out of the supplied
 art, locks it to the palette and writes the proofs. Every colour comes from the
 palette: `#020306` to `#0B0D13` for the plate, `#D6DBE4` for star light,
-`#F2F4F7` for the mark.
+`#F2F4F7` held at 75–85 % tone for the mark. The mark is deliberately not the
+wordmark's full white: silver here so the sky can be seen to be in front of it,
+white there because type needs the last of the contrast.
 
 ```bash
 .venv/bin/python scripts/build_avatar.py            # + avatar-twinkle.gif
@@ -169,15 +174,21 @@ Upload `assets/brand/avatar.png` under **Settings → Profile picture**; GitHub
 crops it to a circle, so `avatar-circle.png` is the proof to judge it by, and
 `avatar-64.png` is the size it appears at in feeds and comments.
 
-**Tried and left off: dust in front of the mark.** Three stars the field already
-contains were redrawn above the mark, on the theory that dust continuing past the
-silhouette would place the object *in* the scene rather than on it. The limit is
-arithmetic: the fill sits at 218–247/255, so a star drawn on top has only 8–37
-levels of headroom before it clips to 255, and no amount of brightness or size
-raises that ceiling. At 460 — the size GitHub shows — it survives as a single
-faint pixel: present, measurable (peak Δ ≈ 30/255), and invisible in use. Light
-on light cannot read. `FRONT_ENABLED` in `build_avatar.py` holds the code for a
-mark set in silver rather than white, where the headroom roughly triples.
+**Dust in front of the mark.** Three stars the field already contains — the mark
+simply hides them — are redrawn above it, so the dust appears to continue past
+the silhouette rather than stopping at it. A solid that occludes everything
+reads as a layer on top of the sky; one with dust in front of it reads as a thing
+in the sky.
+
+It only works because of the tone, and the arithmetic says why. On the old
+218–247 fill a star had 8–37 levels of headroom before it clipped, and at 460 it
+was a single faint pixel: present, invisible. On the 186–205 silver it has
+50–69, and the same stars register. They are chosen inside the mark by a wide
+margin (12 px, more than a quarter of the narrowest arm) so the outline stays
+absolute, spaced across it, and none is wider than 2 px at 1024 — at 64 and
+32 px they add under 2/255 to any pixel, so the mark never speckles. Honest
+accounting: at display size this is a detail you find rather than see; the tone
+does the real work of seating the mark in the scene.
 
 **About the twinkle.** `avatar-twinkle.gif` is a 36-frame, 2.16 s loop in which
 every star's brightness is `1 + depth · 0.34 · sin(2π(freq·t + phase))` with
