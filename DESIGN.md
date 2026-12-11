@@ -95,10 +95,10 @@ name they were three ways of framing the same thing.
 | `assets/ornament/divider-*.svg` | 0.5 KB | hairline rule with a four-point star |
 | `assets/ornament/signature-*.svg` | 3 KB | closing mark |
 | `assets/icons/stack.json` | 16 KB | vendored Simple Icons paths (CC0) + 3 hand-drawn marks |
-| `assets/brand/avatar.png` | 680 KB | profile picture, 1024 px, palette-locked — the file to upload |
-| `assets/brand/avatar-circle.png` | 583 KB | circular-crop proof of the avatar |
+| `assets/brand/avatar.png` | 782 KB | profile picture, 1024 px, palette-locked — the file to upload |
+| `assets/brand/avatar-circle.png` | 685 KB | circular-crop proof of the avatar |
 | `assets/brand/avatar-64.png` | 6 KB | 64 px proof of the avatar |
-| `assets/brand/avatar-twinkle.gif` | 302 KB | 512 px, 36-frame twinkle loop for places that animate |
+| `assets/brand/avatar-twinkle.gif` | 311 KB | 512 px, 36-frame twinkle loop for places that animate |
 | `assets/brand/mark.png` | 1.3 MB | the supplied logo, kept as the avatar's source |
 | `assets/brand/avatar-gen.png` | 740 KB | the mark, keyed out of the supplied art |
 | `assets/preview/page-dark.png` | 260 KB | the whole page composed at GitHub's README measure |
@@ -131,8 +131,17 @@ the public contribution calendar and per-repository language bytes.
 ## Profile picture
 
 The avatar is the supplied logo — the diamond with its opening, the tapering
-point and the chevron — kept flat and crisp, with no bloom, no ring and no
-frame, set on a sky built the way the banner's is but with more depth in it:
+point and the chevron — and **not one coordinate of it is redrawn**. What the
+build changes is its material, so it stops reading as a sticker on a photograph:
+
+* the geometry is kept at full weight, then given a light direction — a
+  one-pixel highlight along the edges facing the sky's light, a soft shade on
+  the edges facing away, and a 10 % vertical falloff from the top;
+* 3 % grain inside the fill, so the mark is made of the same material as the
+  plate rather than of flat ink;
+* a soft edge throughout, no bloom, no ring, no frame.
+
+It sits on a sky built the way the banner's is, but with more depth in it:
 
 * a near-black plate lifted toward the upper left, deeper at the corners;
 * one broad Milky Way band on the diagonal that widens and dims as it travels,
@@ -145,9 +154,6 @@ frame, set on a sky built the way the banner's is but with more depth in it:
   with the dust, a main field with a steep magnitude distribution, and 15 named
   lights around the mark carrying the banner's four-point flares;
 * a rim vignette so the circular crop never shows an edge.
-
-The mark itself carries a 5 % vertical falloff: enough to stop it reading as a
-flat sticker on the sky, far too little to look lit from anywhere.
 
 `scripts/build_avatar.py` composes that sky, keys the mark out of the supplied
 art, locks it to the palette and writes the proofs. Every colour comes from the

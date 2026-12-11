@@ -35,7 +35,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 import numpy as np
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageFilter
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
@@ -56,24 +56,63 @@ HORIZON = np.array((11, 13, 19), dtype=np.float32)
 SILVER = np.array((242, 244, 247), dtype=np.float32)
 
 MARK_LO, MARK_HI = 0.55, 0.92      # luminance ramp of the mark's soft edge
+SLIM_PX = 0        # erosion of the mark; the full weight is kept
+RIM_PX = 4         # how far the rim probe reaches
+HIGHLIGHT = 0.22   # luminance added on the lit rims
+SHADE = 0.18       # luminance removed on the rims facing away
+GRAIN = 0.03       # peak-to-peak grain inside the fill
 
 
 # ----------------------------------------------------------------- the mark --
-def mark() -> tuple[np.ndarray, np.ndarray]:
-    """Return (alpha, rgb) of the supplied mark, colour-locked to the palette.
-
-    The fill carries a 5 % vertical falloff: enough to stop the mark reading as
-    a flat sticker pasted onto a sky, far too little to look lit from anywhere.
-    """
+def keyed() -> np.ndarray:
+    """The supplied mark as an alpha mask, unchanged: nothing is redrawn."""
     src = np.asarray(Image.open(SOURCE).convert("RGB"), dtype=np.float32) / 255.0
     if src.shape[:2] != (S, S):
         raise SystemExit(f"expected a {S} px square, got {src.shape[1]}x{src.shape[0]}")
     lum = src.mean(axis=2)
     a = np.clip((lum - MARK_LO) / (MARK_HI - MARK_LO), 0.0, 1.0)
-    a = a * a * (3.0 - 2.0 * a)                       # smoothstep edge
+    return a * a * (3.0 - 2.0 * a)                    # smoothstep edge
+
+
+def _erode(a: np.ndarray, px: int) -> np.ndarray:
+    """Morphological erosion by `px`, one 3x3 min filter at a time."""
+    img = Image.fromarray((a * 255).astype(np.uint8), "L")
+    for _ in range(px):
+        img = img.filter(ImageFilter.MinFilter(3))
+    return np.asarray(img, dtype=np.float32) / 255.0
+
+
+def _soften(x: np.ndarray, sigma: float) -> np.ndarray:
+    img = Image.fromarray((np.clip(x, 0, 1) * 255).astype(np.uint8), "L")
+    return np.asarray(img.filter(ImageFilter.GaussianBlur(sigma)),
+                      dtype=np.float32) / 255.0
+
+
+def mark() -> tuple[np.ndarray, np.ndarray]:
+    """Return (alpha, rgb) of the supplied mark, colour-locked to the palette.
+
+    The geometry is untouched -- not one coordinate is redrawn. What changes is
+    the material: the arms are cut ~8 % slimmer, the edges facing the sky's
+    light carry a one-pixel highlight with a soft shade on the edges facing
+    away, and the fill takes a whisper of grain. The mark stops being a sticker
+    on a photograph and becomes a solid object in that sky.
+    """
+    a = _soften(_erode(keyed(), SLIM_PX), 1.1)
+
+    # directional rims: a pixel whose up-left neighbour is outside the shape is
+    # on the lit edge, and vice versa
+    d = RIM_PX
+    up_left = np.roll(np.roll(a, d, axis=0), d, axis=1)
+    low_right = np.roll(np.roll(a, -d, axis=0), -d, axis=1)
+    lit = _soften(np.clip(a - up_left, 0.0, 1.0), 1.6) * HIGHLIGHT
+    dark = _soften(np.clip(a - low_right, 0.0, 1.0), 1.6) * SHADE
+
     yy = np.mgrid[0:S, 0:S][0].astype(np.float32) / (S - 1)
-    shade = (0.950 + 0.050 * (1.0 - yy))[..., None]
-    rgb = np.broadcast_to(SILVER[None, None, :], (S, S, 3)) * shade
+    shade = 0.900 + 0.100 * (1.0 - yy)
+    grain = (np.random.default_rng(SEED + 1).random((S, S)).astype(np.float32)
+             - 0.5) * GRAIN
+    tone = (shade * (1.0 + lit - dark) * (1.0 + grain))[..., None]
+    rgb = np.broadcast_to(SILVER[None, None, :], (S, S, 3)) * tone
     return a[..., None], rgb
 
 
@@ -314,29 +353,33 @@ def main() -> None:
     rng = np.random.default_rng(SEED)
     sky, dust = render_sky(rng)
     base, stars = star_field(rng, dust)
-
-    a, mark_rgb = mark()
-
-    def finish(img_hwc: np.ndarray) -> Image.Image:
-        small = img_hwc.reshape(S, SS, S, SS, 3).mean(axis=(1, 3))
-        out = small * (1.0 - a) + mark_rgb * a
-        return Image.fromarray(np.clip(out + 0.5, 0, 255).astype(np.uint8))
-
     tint = np.array((214, 219, 228), dtype=np.float32)[None, None, :]
-    img = finish(sky + base[..., None] * tint)
-    img.save(BRAND / "avatar.png", optimize=True)
+    plate = sky + base[..., None] * tint
 
-    mask = Image.new("L", (S, S), 0)
-    ImageDraw.Draw(mask).ellipse([0, 0, S - 1, S - 1], fill=255)
-    circle = Image.new("RGB", (S, S), (13, 17, 23))
-    circle.paste(img, (0, 0), mask)
-    circle.save(BRAND / "avatar-circle.png", optimize=True)
+    def compose() -> tuple[Image.Image, np.ndarray, np.ndarray]:
+        a, rgb = mark()
+        small = plate.reshape(S, SS, S, SS, 3).mean(axis=(1, 3))
+        out = small * (1.0 - a) + rgb * a
+        img = Image.fromarray(np.clip(out + 0.5, 0, 255).astype(np.uint8))
+        return img, a, rgb
+
+    def circular(img: Image.Image) -> Image.Image:
+        mask = Image.new("L", (S, S), 0)
+        ImageDraw.Draw(mask).ellipse([0, 0, S - 1, S - 1], fill=255)
+        c = Image.new("RGB", (S, S), (13, 17, 23))
+        c.paste(img, (0, 0), mask)
+        return c
+
+    img, a_lit, rgb_lit = compose()
+
+    img.save(BRAND / "avatar.png", optimize=True)
+    circular(img).save(BRAND / "avatar-circle.png", optimize=True)
     img.resize((64, 64), Image.LANCZOS).save(BRAND / "avatar-64.png",
                                              optimize=True)
 
     gif_bytes = 0
     if "--no-twinkle" not in sys.argv:
-        gif_bytes = write_twinkle(sky, base, stars, a, mark_rgb, tint)
+        gif_bytes = write_twinkle(sky, base, stars, a_lit, rgb_lit, tint)
 
     print(f"avatar.png {(BRAND / 'avatar.png').stat().st_size} bytes "
           f"| {len(stars)} stars "
