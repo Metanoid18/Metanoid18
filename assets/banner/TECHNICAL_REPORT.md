@@ -12,7 +12,7 @@ light-mode counterpart so the page is complete in both colour schemes.
 This revision adds a third member to the family: a dark still of the same
 instant the light banner uses, served to readers who ask for reduced motion.
 It also re-quantises the animation onto a compacted palette, which takes the GIF
-from **5,884,212 B to 2,298,274 B** — a 61.0 % cut — while every one of the
+from **5,884,212 B to 2,302,233 B** — a 61.0 % cut — while every one of the
 1,080,000 pixels of all 300 frames stays within **1/255** of the approved
 release. What the eye sees is unchanged; what the browser downloads is not.
 
@@ -20,12 +20,12 @@ release. What the eye sees is unchanged; what the browser downloads is not.
 
 | File | Purpose | Size |
 |---|---|---|
-| `metanoid-space-banner.gif` | Final animated banner, infinite loop | 2.30 MB (2,298,274 B) |
-| `metanoid-space-banner-preview.png` | Static preview, frame 058 (2.32 s, meteor in flight) | 196 KB |
-| `metanoid-space-banner-frames.png` | Contact sheet, 12 representative frames | 426 KB |
+| `metanoid-space-banner.gif` | Final animated banner, infinite loop | 2.30 MB (2,302,233 B) |
+| `metanoid-space-banner-preview.png` | Static preview, frame 058 (2.32 s, meteor in flight) | 193 KB |
+| `metanoid-space-banner-frames.png` | Contact sheet, 12 representative frames | 414 KB |
 | `loop-boundary-check.png` | QA extra: frames 296–299 → 000–003 across the seam | 76 KB |
 | `metanoid-space-banner-light.png` | Light-mode pair: the same sky printed on paper, frame 110 (4.40 s) | 258 KB |
-| `metanoid-space-banner-still.png` | Dark still of frame 110, for `prefers-reduced-motion` | 207 KB |
+| `metanoid-space-banner-still.png` | Dark still of frame 110, for `prefers-reduced-motion` | 205 KB |
 
 Source: `scripts/render_banner.py` (scene + animation) and
 `scripts/build_assets.py` (encode + verification). Reproduce with:
@@ -98,27 +98,35 @@ apply and the animated banner is the default for everyone else.
 
 | Element | Type | Size / spacing | Level |
 |---|---|---|---|
-| Eyebrow | Montserrat SemiBold | 12.5 px, 0.32 em tracking | silver (0.67) |
 | Wordmark | **EB Garamond SemiBold** | **104 px** (cap-height match to the old 96 px sans), 0.075 em tracking | soft white (1.0) |
-| Descriptor | **EB Garamond Italic Medium** | 26 px, sentence case, 0.40 px tracking | silver (0.80) |
-| Header rule | 1 px, full content width | under eyebrow | grey (0.27) |
+| Epigraph | **EB Garamond Italic Medium** | 28 px, sentence case, 0.35 px tracking | silver (0.80) |
+
+Two lines, and nothing else: *METANOID* over *Drawn to the unexplored.* The
+eyebrow (`METANOID18 / PERSONAL PROFILE`), the full-width hairline that carried
+it and the short accent rule under the wordmark are all gone. With a single
+italic line beneath the name they were three ways of framing the same thing,
+and each one flattened the sky behind it.
+
+The block is centred on its ink, not on a baseline: cap top 84, epigraph
+descender 216, against a 300 px plate — 84 px of air above and below.
 
 The wordmark is cap-matched — 104 × 0.650 = 67.6 px against 96 × 0.700 = 67.2 px
 — so the new face does not change the scale the old static SVG header set; it
 changes the voice. Eight wide capitals in a Garamond need air, hence the wider
-tracking: the lockup measures 635 px against the old 586 px.
+tracking: the lockup measures 635 px.
 
-The subtitle is sentence case italic rather than tracked capitals. At README
+The epigraph is sentence case italic rather than tracked capitals. At README
 width the banner is scaled to 0.73, and a tracked 15 px cap band at that size
-reads as grey texture; an italic at 26 px keeps its shape. The 46 px accent rule
-that used to sit between them was removed with it — under an italic subtitle it
-read as a stray underline.
+reads as grey texture; a 28 px italic keeps its shape, and the full stop makes
+it read as a dedication rather than a category label.
 
-The eyebrow stays in Montserrat on purpose: at 12.5 px a Garamond hairline is
-thinner than one device pixel once the banner is scaled down, so the two voices
-split by size, not by taste. All type is rendered at 2× and composited above the
-sky with a feathered darkening pocket behind it, so stars never compete with the
-letterforms. The banner is monochrome; no warm accent colour is used.
+Only the epigraph is set in the serif's lighter cut; the eyebrow that used to be
+set in Montserrat is gone, but the split survives elsewhere in the page — panel
+eyebrows, badges and the signature are all still sans, because at 8-12 px a
+Garamond hairline is thinner than one device pixel. All type is rendered at 2×
+and composited above the sky with a feathered darkening pocket behind it, so
+stars never compete with the letterforms. The banner is monochrome; no warm
+accent colour is used.
 
 ## Realism work
 

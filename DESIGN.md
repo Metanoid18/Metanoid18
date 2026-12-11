@@ -46,7 +46,7 @@ One face cannot do both jobs here, so the page uses two, and the rule for which
 is which is a size rule:
 
 * **EB Garamond** (SIL OFL 1.1) — the editorial voice. The wordmark, the italic
-  subtitle and the stat figures. It is a Garamond revival: high contrast, fine
+  epigraph and the stat figures. It is a Garamond revival: high contrast, fine
   hairlines, drawn for display and text. It is never set below 26 px, because
   below that its hairlines are thinner than a device pixel at README width.
 * **Montserrat** (SIL OFL 1.1) — the functional voice. Eyebrows, badges, chart
@@ -64,8 +64,11 @@ Two details make the Garamond usage accurate rather than decorative:
    looks glyphs up in the cmap) and the PNG (which looks them up through
    FreeType), so both agree exactly.
 
-The italic subtitle is sentence case, not tracked capitals: at 880 px the banner
-scales to 0.73, and a tracked cap band at that size turns into grey texture.
+The banner carries two lines and nothing else: *METANOID* and the epigraph
+*Drawn to the unexplored.* in sentence-case italic — not tracked capitals, which
+turn into grey texture at the banner's 0.73 scale. The eyebrow, its hairline and
+the wordmark's accent rule were removed with it; with one line underneath the
+name they were three ways of framing the same thing.
 
 ## Type scale
 
@@ -77,7 +80,7 @@ scales to 0.73, and a tracked cap band at that size turns into grey texture.
 | Body (legend rows) | Montserrat | 500 | 10 | 0.04 em |
 | Signature | Montserrat | 600 | 9.0 | 0.36 em |
 | Figure (stat) | EB Garamond | 600 | 31, lining | 0.35 px |
-| Subtitle (banner) | EB Garamond Italic | 500 | 26 | 0.40 px |
+| Epigraph (banner) | EB Garamond Italic | 500 | 28 | 0.35 px |
 | Wordmark (banner) | EB Garamond | 600 | 104, cap-matched | 0.075 em |
 
 ## Assets
@@ -85,8 +88,8 @@ scales to 0.73, and a tracked cap band at that size turns into grey texture.
 | File | Size | Contents |
 |---|---|---|
 | `assets/banner/metanoid-space-banner.gif` | 2.30 MB | animated dark banner, 12 s seamless loop |
-| `assets/banner/metanoid-space-banner-still.png` | 207 KB | the same frame as the light banner, dark ramp — served under `prefers-reduced-motion` |
-| `assets/banner/metanoid-space-banner-light.png` | 258 KB | light-mode banner, same sky printed on paper |
+| `assets/banner/metanoid-space-banner-still.png` | 205 KB | the same frame as the light banner, dark ramp — served under `prefers-reduced-motion` |
+| `assets/banner/metanoid-space-banner-light.png` | 254 KB | light-mode banner, same sky printed on paper |
 | `assets/stats/panels-*.svg` | 61 KB | metrics + language share, one band |
 | `assets/stats/toolkit-*.svg` | 81 KB | stack spec sheet with brand marks |
 | `assets/ornament/divider-*.svg` | 0.5 KB | hairline rule with a four-point star |
@@ -99,7 +102,7 @@ scales to 0.73, and a tracked cap band at that size turns into grey texture.
 | `assets/brand/mark.png` | 1.3 MB | the supplied logo, kept as the avatar's source |
 | `assets/brand/avatar-gen.png` | 740 KB | the mark, keyed out of the supplied art |
 | `assets/preview/page-dark.png` | 260 KB | the whole page composed at GitHub's README measure |
-| `assets/preview/page-light.png` | 275 KB | the same page in the light scheme |
+| `assets/preview/page-light.png` | 270 KB | the same page in the light scheme |
 
 ## Rebuild
 
