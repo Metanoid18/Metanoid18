@@ -26,6 +26,7 @@ CACHE = rb.CACHE
 GIF = OUT / "metanoid-space-banner.gif"
 PREVIEW = OUT / "metanoid-space-banner-preview.png"
 LIGHT = OUT / "metanoid-space-banner-light.png"
+STILL = OUT / "metanoid-space-banner-still.png"   # calm frame, dark ramp
 LIGHT_FRAME = 110          # 4.40 s: calm sky, no meteor in flight
 SHEET = OUT / "metanoid-space-banner-frames.png"
 LOOPCHECK = OUT / "loop-boundary-check.png"
@@ -64,14 +65,20 @@ def main():
     frames_dir.mkdir(parents=True, exist_ok=True)
 
     r = rb.Renderer()
-    palette = rb.colour_lut()
+    ramp = rb.colour_lut()
+    # collapse ramp entries that sit within one 8-bit step of each other: every
+    # pixel stays inside 1/255 of its original colour and the GIF roughly halves
+    index_map, palette = rb.compact_palette(ramp, tol=1)
+    level_error = int(np.abs(palette.astype(np.int16)[index_map]
+                             - ramp.astype(np.int16)).max())
     print(f"stars={len(r.stars)} frames={rb.NFRAMES} "
-          f"size={rb.W}x{rb.H} cycle={rb.CYCLE}s delay={rb.DELAY_CS*10}ms")
+          f"size={rb.W}x{rb.H} cycle={rb.CYCLE}s delay={rb.DELAY_CS*10}ms "
+          f"palette={len(palette)}/{len(ramp)} max_level_error={level_error}")
 
     imgs = []
     for n in range(rb.NFRAMES):
         lvl = r.frame_level(n)
-        idx = r.quantise(lvl)
+        idx = index_map[r.quantise(lvl)]
         im = Image.fromarray(idx, mode="P")
         im.putpalette(palette.flatten().tolist())
         imgs.append(im)
@@ -100,6 +107,12 @@ def main():
     light_idx = r.quantise(r.frame_level(LIGHT_FRAME))
     Image.fromarray(light_lut[light_idx]).save(LIGHT, optimize=True)
     print("light png bytes:", LIGHT.stat().st_size)
+
+    # the same instant on the dark ramp: the still served to anyone who asks
+    # for reduced motion, so both schemes show one calm, meteor-free frame
+    Image.fromarray(palette[index_map[r.quantise(r.frame_level(LIGHT_FRAME))]]
+                    ).save(STILL, optimize=True)
+    print("still png bytes:", STILL.stat().st_size)
 
     # ---- contact sheet + loop strip -------------------------------------
     tile_sheet(
@@ -160,6 +173,7 @@ def main():
         "durations_unique": sorted(set(durations)),
         "total_duration_s": round(sum(durations) / 1000.0, 3),
         "light_png_bytes": LIGHT.stat().st_size,
+        "still_png_bytes": STILL.stat().st_size,
         "light_frame": LIGHT_FRAME,
         "gif_bytes": GIF.stat().st_size,
         "gif_mb": round(GIF.stat().st_size / 1e6, 2),
@@ -168,6 +182,9 @@ def main():
         "max_decode_error": max_decode_err,
         "warm_pixels": warm_pixels,
         "max_channel_spread": max_spread,
+        "palette_entries": len(palette),
+        "palette_ramp_entries": len(ramp),
+        "palette_max_level_error": level_error,
         "seam_max_level_delta": seam_delta,
         "seam_mean_error_decoded": seam_dec,
         "boundary_percentile_of_deltas": round(boundary_pct, 1),

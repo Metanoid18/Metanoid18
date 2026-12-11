@@ -30,9 +30,8 @@ scale. Nothing is loaded from a third-party card service.
 | `line_soft` | `#151B24` | `#EDF0F4` | internal dividers |
 | `ink` | `#EAEDF3` | `#101419` | headline text, figures |
 | `dim` | `#98A1B0` | `#525B68` | body text, icons |
-| `faint` | `#5B6472` | `#7E8795` | eyebrow labels |
-| `ghost` | `#39414E` | `#B7BEC9` | axis labels, legend |
-| `heat[0–4]` | `#0E1219 → #D5DAE3` | `#EFF1F5 → #232A35` | heatmap levels |
+| `faint` | `#75808F` | `#69717F` | eyebrow labels |
+| `ghost` | `#555F6D` | `#8F97A5` | hairline stars in the ornaments |
 
 The banner uses its own photographic ramp (`#030407` … `#F2F4F7`) and its
 light counterpart (`#FBFCFD` … `#0A0D12`); both are documented in
@@ -53,18 +52,21 @@ light counterpart (`#FBFCFD` … `#0A0D12`); both are documented in
 
 | File | Size | Contents |
 |---|---|---|
-| `assets/banner/metanoid-space-banner.gif` | 5.88 MB | animated dark banner, 12 s seamless loop |
-| `assets/banner/metanoid-space-banner-light.png` | 311 KB | light-mode banner, same sky printed on paper |
+| `assets/banner/metanoid-space-banner.gif` | 2.30 MB | animated dark banner, 12 s seamless loop |
+| `assets/banner/metanoid-space-banner-still.png` | 203 KB | the same frame as the light banner, dark ramp — served under `prefers-reduced-motion` |
+| `assets/banner/metanoid-space-banner-light.png` | 253 KB | light-mode banner, same sky printed on paper |
 | `assets/stats/panels-*.svg` | 56 KB | metrics + language share, one band |
 | `assets/stats/toolkit-*.svg` | 81 KB | stack spec sheet with brand marks |
 | `assets/ornament/divider-*.svg` | 0.5 KB | hairline rule with a four-point star |
 | `assets/ornament/signature-*.svg` | 3 KB | closing mark |
 | `assets/icons/stack.json` | 16 KB | vendored Simple Icons paths (CC0) + 3 hand-drawn marks |
 | `assets/brand/avatar.png` | 438 KB | profile picture, 1024 px, palette-locked |
-| `assets/brand/avatar-circle.png` | 196 KB | circular-crop proof of the avatar |
-| `assets/brand/avatar-64.png` | 3 KB | 64 px proof of the avatar |
+| `assets/brand/avatar-circle.png` | 374 KB | circular-crop proof of the avatar |
+| `assets/brand/avatar-64.png` | 6 KB | 64 px proof of the avatar |
 | `assets/brand/mark.png` | 1.3 MB | the supplied logo, kept as the avatar's source |
 | `assets/brand/avatar-gen.png` | 740 KB | the mark, keyed out of the supplied art |
+| `assets/preview/page-dark.png` | 260 KB | the whole page composed at GitHub's README measure |
+| `assets/preview/page-light.png` | 271 KB | the same page in the light scheme |
 
 ## Rebuild
 
@@ -74,6 +76,8 @@ python -m venv .venv
 .venv/bin/python scripts/build_assets.py        # banner GIF + light pair
 .venv/bin/python scripts/build_profile_art.py   # panels, dividers, signature
 .venv/bin/python scripts/build_icons.py         # refresh vendored icons
+.venv/bin/python scripts/build_avatar.py        # profile picture + proofs
+.venv/bin/python scripts/build_preview.py       # page previews, from the shipped assets
 ```
 
 Refresh the numbers behind the charts (needs an authenticated `gh`), then
@@ -123,8 +127,11 @@ artwork can be inspected pixel-for-pixel without cairo, rsvg or a browser:
 ```
 
 Every panel is checked this way — in both schemes, at README width — before it
-is committed. The banner has its own numeric verification; see
-`assets/banner/TECHNICAL_REPORT.md`.
+is committed. `scripts/build_preview.py` goes one step further and composes the
+whole page at GitHub's README measure (1012 px column, 880 px artwork) from the
+shipped files themselves, so `assets/preview/page-*.png` cannot drift from what
+the repository actually contains. The banner has its own numeric verification;
+see `assets/banner/TECHNICAL_REPORT.md`.
 
 ## Accessibility
 
@@ -132,9 +139,13 @@ is committed. The banner has its own numeric verification; see
   in the README carries descriptive `alt` text, including the figures drawn in
   the charts.
 * Decorative rules use empty `alt`.
-* Measured contrast (WCAG 2.1): `#EAEDF3` on `#090C11` **16.7:1**,
-  `#98A1B0` **7.5:1**, `#75808F` **4.9:1**, `#555F6D` **3.0:1** (auxiliary axis
-  labels only); light scheme: `#101419` on white **18.5:1**, `#525B68`
-  **6.9:1**, `#69717F` **4.9:1**, `#8F97A5` **2.9:1**.
+* Measured contrast (WCAG 2.1), dark: `#EAEDF3` on `#090C11` **16.7:1**,
+  `#98A1B0` **7.5:1**, `#75808F` **4.9:1**, `#555F6D` **3.0:1**; light:
+  `#101419` on white **18.5:1**, `#525B68` **6.9:1**, `#69717F` **4.9:1**,
+  `#8F97A5` **2.9:1**. Everything at 3.0:1 or below is ornament, never type —
+  the two lowest values appear only as the hairline star dots in the rules.
 * Nothing depends on colour to be understood: the language bar is labelled with
-  names and percentages, the heatmap has a numeric legend.
+  names and percentages.
+* The banner honours `prefers-reduced-motion`: that media query is evaluated
+  before the colour-scheme ones, so a reader who asks for less motion gets one
+  calm still frame instead of the 12 s animation, in whichever scheme they use.
